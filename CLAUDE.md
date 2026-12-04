@@ -41,9 +41,11 @@ docker compose -f docker-compose.yaml -f docker-compose.dev.yml up frontend
 
 ## CI and production
 
-`.github/workflows/ci.yaml` runs ruff, pytest on SQLite and again on a
-TimescaleDB service, pip-audit, and the frontend's lint and build. A push to
-`main` then pushes `ghcr.io/jvanmelckebeke/skewer`, tagged `latest` and the
+PRs live on Gitea, where `.gitea/workflows/required.yml` runs ruff, pytest on
+SQLite and again on a TimescaleDB service, pip-audit, and the frontend's lint
+and build. It tests only and never deploys. GitHub gets the push mirror, and
+`.github/workflows/ci.yaml` there still runs the same checks and does the image
+build. A push to `main` pushes `ghcr.io/jvanmelckebeke/skewer`, tagged `latest` and the
 short sha, built from the root `Dockerfile`: one image, with the SPA built into
 `static/` and served by FastAPI's fallback route in `main.py`, the way fibenchi
 does it. It applies `alembic upgrade head` on start.

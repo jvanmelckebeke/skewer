@@ -1,0 +1,52 @@
+# Tests only. The ghcr image build stays in .github/workflows/ci.yaml, which
+# the push mirror to GitHub triggers, so nothing here deploys or publishes.
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha == github.event.pull_request.base.sha && github.run_id || github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    # The collection and session-profile tests skip on SQLite, so pytest runs
+    # twice: the action runs it in-memory, the step below runs it against this
+    # database.
+    services:
+      timescaledb:
+        image: timescale/timescaledb:latest-pg16
+        env:
+          POSTGRES_USER: skewer
+          POSTGRES_PASSWORD: skewer
+          POSTGRES_DB: skewer_test
+        options: >-
+          --health-cmd "pg_isready -U skewer"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      # ruff format is off because the codebase was never formatted with it.
+      - uses: https://gitea.wstation.jarivm.be/lab/ci/python@main
+        with:
+          working-directory: backend
+          format: "false"
+      - name: pytest against TimescaleDB
+        working-directory: backend
+        env:
+          SKEWER_TEST_DATABASE_URL: postgresql+asyncpg://skewer:skewer@timescaledb:5432/skewer_test
+        run: .venv/bin/pytest
+      - name: pip-audit
+        working-directory: backend
+        run: |
+          .venv/bin/pip install -q pip-audit
+          .venv/bin/pip-audit -r requirements.txt
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: https://gitea.wstation.jarivm.be/lab/ci/node@main
+        with:
+          working-directory: frontend
