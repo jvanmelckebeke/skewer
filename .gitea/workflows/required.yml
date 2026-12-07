@@ -26,9 +26,11 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the repo
+        uses: actions/checkout@v4
       # ruff format is off because the codebase was never formatted with it.
-      - uses: https://gitea.wstation.jarivm.be/lab/ci/python@main
+      - name: ruff check, pyright and pytest in-memory on the backend
+        uses: https://gitea.wstation.jarivm.be/lab/ci/python@main
         with:
           working-directory: backend
           format: "false"
@@ -46,7 +48,9 @@ jobs:
   node:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: https://gitea.wstation.jarivm.be/lab/ci/node@main
+      - name: Check out the repo
+        uses: actions/checkout@v4
+      - name: Lint, type-check and test the frontend
+        uses: https://gitea.wstation.jarivm.be/lab/ci/node@main
         with:
           working-directory: frontend
