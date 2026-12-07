@@ -29,7 +29,7 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v4
       # ruff format is off because the codebase was never formatted with it.
-      - name: ruff check, pyright and pytest in-memory on the backend
+      - name: ruff check and pytest in-memory on the backend
         uses: https://gitea.wstation.jarivm.be/lab/ci/python@main
         with:
           working-directory: backend
@@ -50,7 +50,7 @@ jobs:
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
-      - name: Lint, type-check and test the frontend
+      - name: Lint and build the frontend
         uses: https://gitea.wstation.jarivm.be/lab/ci/node@main
         with:
           working-directory: frontend
