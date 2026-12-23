@@ -1,0 +1,84 @@
+name: skewer
+networks:
+  default:
+    name: skewer
+  ibkr-svc:
+    name: ibkr-svc
+    external: true
+services:
+  skewer:
+    image: gitea.wstation.jarivm.be/lab/skewer:dd27794ad14b9a44217783eadb228568d4287e4c@sha256:acf7172f080fd596d47318703a02e635517c3249d67759b8b9e5a7079e266a67
+    container_name: skewer
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1.5G
+        reservations:
+          memory: 128M
+    user: appuser
+    networks:
+      - default
+      - ibkr-svc
+    environment:
+      TZ: Europe/Brussels
+      DATABASE_URL: postgresql+asyncpg://skewer:${DATABASE_URL_0}@skewer-db:5432/skewer
+      IBKR_SVC_URL: http://ibkr-svc:8000
+    depends_on:
+      skewer-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - python -c "import urllib.request;
+          urllib.request.urlopen('http://localhost:8000/api/health')"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=skewer
+      - traefik.http.routers.skewer-tls.rule=Host(`skewer.wstation.jarivm.be`)
+      - traefik.http.routers.skewer-tls.entrypoints=websecure
+      - traefik.http.services.skewer.loadbalancer.server.port=8000
+      - iac.backup.hash=e7654f0e609b6e3ed637719a520ccb5f50f490781dd66f9b8ff62c9fb76225ea
+  skewer-db:
+    image: timescale/timescaledb:2.29.2-pg16@sha256:289d55704b1b3ee8263cd3805c6930f9cd54506835a8f19f9b85dad17d5c5a8a
+    container_name: skewer-db
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+        reservations:
+          memory: 128M
+    networks:
+      - default
+    environment:
+      TZ: Europe/Brussels
+      POSTGRES_USER: skewer
+      POSTGRES_DB: skewer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - /mnt/disks/nvme0/static/skewer-postgres:/var/lib/postgresql/data
+    pre_start:
+      - image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+        user: 0:0
+        entrypoint:
+          - chown
+        command:
+          - 70:0
+          - /var/lib/postgresql/data
+        labels:
+          traefik.enable: "false"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U skewer -d skewer
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
