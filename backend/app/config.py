@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     eurex_timeout_seconds: float = 30.0
 
     # --- IBKR (the shared ibkr-svc gateway) --------------------------------
-    # Reached over the external docker network `ibkr`. Empty disables every
+    # Reached over the external docker network `ibkr-svc`. Empty disables every
     # IBKR path: no conId matching, no IBKR provider.
     ibkr_svc_url: str = ""
     # Venues whose intraday quotes and conId matching go through IBKR, as
