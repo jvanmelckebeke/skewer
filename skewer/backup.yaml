@@ -1,0 +1,6 @@
+skewer-db:
+  postgres:
+    database: skewer
+    user: skewer
+  /var/lib/postgresql/data:
+    skip: backed up as the dump of the database skewer
