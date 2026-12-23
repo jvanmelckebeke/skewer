@@ -1,0 +1,11 @@
+name: skewer
+working_dir: skewer
+environment:
+  HOME: /home/jari
+external_secrets:
+  DATABASE_URL_0: kv:creds:wstation/repo/jvanmelckebeke-skewer/db:password
+  POSTGRES_PASSWORD: kv:creds:wstation/repo/jvanmelckebeke-skewer/db:password
+timeout: 10m
+retry:
+  limit: 3
+  delay: 1m
