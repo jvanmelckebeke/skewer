@@ -11,10 +11,7 @@ from app.services.underlying_service import STALE_AFTER_MINUTES, is_stale
 
 
 def _underlying(minutes_ago: float | None, is_active: bool = True) -> Underlying:
-    last = (
-        None if minutes_ago is None
-        else datetime.now(tz=timezone.utc) - timedelta(minutes=minutes_ago)
-    )
+    last = None if minutes_ago is None else datetime.now(tz=timezone.utc) - timedelta(minutes=minutes_ago)
     return Underlying(symbol="TEST", name="Test", last_polled_at=last, is_active=is_active)
 
 

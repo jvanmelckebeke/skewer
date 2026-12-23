@@ -57,8 +57,14 @@ def test_the_gamma_bucket_is_every_slot_either_way():
 
 def _ref(symbol, strike, right=Right.CALL, cid=1):
     return ContractRef(
-        symbol=symbol, venue=Venue.EUREX, root="BMW", expiration=date(2026, 10, 16),
-        right=right, strike=strike, currency="EUR", id=cid,
+        symbol=symbol,
+        venue=Venue.EUREX,
+        root="BMW",
+        expiration=date(2026, 10, 16),
+        right=right,
+        strike=strike,
+        currency="EUR",
+        id=cid,
     )
 
 
@@ -98,16 +104,21 @@ CONTRACTS = [
 
 
 async def test_only_usable_quotes_are_kept():
-    job = SnapshotJob(id="j1", status="done", quotes=[
-        _q(101, bid=1.0, ask=1.2),
-        _q(102, bid=None, ask=0.05),  # far OTM, one-sided: kept, bid stays null
-        _q(103, error="354: not subscribed"),
-        _q(104, bid=1.0, ask=1.2, market_data_type="delayed_frozen"),
-        _q(105, bid=1.0, ask=1.2, receive_time=LATE),
-    ], underlying=[
-        _q(14171, bid=53.5, ask=53.7),
-        _q(14171, bid=53.7, ask=53.9),
-    ])
+    job = SnapshotJob(
+        id="j1",
+        status="done",
+        quotes=[
+            _q(101, bid=1.0, ask=1.2),
+            _q(102, bid=None, ask=0.05),  # far OTM, one-sided: kept, bid stays null
+            _q(103, error="354: not subscribed"),
+            _q(104, bid=1.0, ask=1.2, market_data_type="delayed_frozen"),
+            _q(105, bid=1.0, ask=1.2, receive_time=LATE),
+        ],
+        underlying=[
+            _q(14171, bid=53.5, ask=53.7),
+            _q(14171, bid=53.7, ask=53.9),
+        ],
+    )
     provider = IbkrOptionProvider(Venue.EUREX, gateway=FakeClient(job, running_polls=2))
 
     chain = await provider.fetch_subset("BMW.DE", 14171, CONTRACTS, SLOT, BASE)
@@ -158,26 +169,45 @@ async def test_an_intraday_poll_is_stamped_start_minus_delay(db, monkeypatch):
     underlying = await UnderlyingRepository(db).create("BMW.DE", "BMW", currency="EUR", venue=Venue.EUREX)
     seen = datetime(2026, 9, 29, 19, 0, tzinfo=timezone.utc)
     near = OptionContract(
-        underlying_id=underlying.id, symbol="EUX:NEAR", venue=Venue.EUREX,
-        expiration=date(2026, 10, 2), strike=54.0, right=Right.CALL, contract_size=100,
-        currency="EUR", last_seen_at=seen, ibkr_con_id=101,
+        underlying_id=underlying.id,
+        symbol="EUX:NEAR",
+        venue=Venue.EUREX,
+        expiration=date(2026, 10, 2),
+        strike=54.0,
+        right=Right.CALL,
+        contract_size=100,
+        currency="EUR",
+        last_seen_at=seen,
+        ibkr_con_id=101,
     )
     unmatched = OptionContract(
-        underlying_id=underlying.id, symbol="EUX:NOCONID", venue=Venue.EUREX,
-        expiration=date(2026, 10, 2), strike=55.0, right=Right.CALL, contract_size=100,
-        currency="EUR", last_seen_at=seen,
+        underlying_id=underlying.id,
+        symbol="EUX:NOCONID",
+        venue=Venue.EUREX,
+        expiration=date(2026, 10, 2),
+        strike=55.0,
+        right=Right.CALL,
+        contract_size=100,
+        currency="EUR",
+        last_seen_at=seen,
     )
     db.add_all([near, unmatched])
     await db.commit()
 
-    job = SnapshotJob(id="j1", status="done", quotes=[_q(101, bid=1.0, ask=1.2)],
-                      underlying=[_q(14171, bid=53.5, ask=53.7)])
+    job = SnapshotJob(
+        id="j1", status="done", quotes=[_q(101, bid=1.0, ask=1.2)], underlying=[_q(14171, bid=53.5, ask=53.7)]
+    )
     client = FakeClient(job)
     monkeypatch.setattr(chain_sync, "intraday_for", lambda venue: IbkrOptionProvider(Venue.EUREX, gateway=client))
 
     started = datetime.combine(date(2026, 9, 30), time(10, 7), tzinfo=BERLIN).astimezone(timezone.utc)
     result = await chain_sync.sync_underlying(
-        db, underlying.id, "BMW.DE", venue=Venue.EUREX, ibkr_con_id=14171, poll_started=started,
+        db,
+        underlying.id,
+        "BMW.DE",
+        venue=Venue.EUREX,
+        ibkr_con_id=14171,
+        poll_started=started,
     )
 
     assert client.submitted == ([101], 14171, "bulk")

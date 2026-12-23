@@ -133,9 +133,7 @@ def test_the_solver_round_trips_an_american_price(sigma, q, phi):
     s, k, t = np.array([100.0]), np.array([100.0]), np.array([0.5])
     quoted = am.price(s, k, t, np.array([sigma]), R, np.array([q]), np.array([phi]))
 
-    res = implied_vol(
-        quoted, s, k, t, R, np.array([q]), np.array([phi]), american=np.array([True])
-    )
+    res = implied_vol(quoted, s, k, t, R, np.array([q]), np.array([phi]), american=np.array([True]))
 
     assert res.status[0] == IVStatus.OK
     assert res.iv[0] == pytest.approx(sigma, abs=1e-6)
@@ -164,10 +162,12 @@ def test_a_mixed_chain_solves_each_contract_with_its_own_model():
     t = np.array([0.5, 0.5])
     q = np.array([0.0, 0.0])
     phi = np.array([bs.PUT, bs.PUT])
-    quoted = np.array([
-        float(am.price(100.0, 100.0, 0.5, 0.3, R, 0.0, bs.PUT)),
-        float(bs.price(100.0, 100.0, 0.5, 0.3, R, 0.0, bs.PUT)),
-    ])
+    quoted = np.array(
+        [
+            float(am.price(100.0, 100.0, 0.5, 0.3, R, 0.0, bs.PUT)),
+            float(bs.price(100.0, 100.0, 0.5, 0.3, R, 0.0, bs.PUT)),
+        ]
+    )
 
     res = implied_vol(quoted, s, k, t, R, q, phi, american=np.array([True, False]))
 

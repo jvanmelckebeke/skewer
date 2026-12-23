@@ -31,9 +31,7 @@ class Settings(BaseSettings):
     # key at console.developer.deutsche-boerse.com if that stops being true.
     # Note the trailing /graphql: Eurex's own documentation gives the URL
     # without it, and that path 404s.
-    eurex_graphql_url: str = (
-        "https://api.developer.deutsche-boerse.com/eurex-prod-graphql/graphql"
-    )
+    eurex_graphql_url: str = "https://api.developer.deutsche-boerse.com/eurex-prod-graphql/graphql"
     eurex_api_key: str = "68cdafd2-c5c1-49be-8558-37244ab4f513"
     eurex_timeout_seconds: float = 30.0
 

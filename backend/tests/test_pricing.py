@@ -27,9 +27,15 @@ def test_put_call_parity():
     assert c - p == pytest.approx(S * np.exp(-Q * T) - K * np.exp(-R * T), abs=1e-10)
 
 
-@pytest.mark.parametrize("name,bump,order", [
-    ("delta", "s", 1), ("vega", "sig", 1), ("rho", "r", 1), ("gamma", "s", 2),
-])
+@pytest.mark.parametrize(
+    "name,bump,order",
+    [
+        ("delta", "s", 1),
+        ("vega", "sig", 1),
+        ("rho", "r", 1),
+        ("gamma", "s", 2),
+    ],
+)
 def test_greeks_match_finite_differences(name, bump, order):
     h = 1e-5
     g = getattr(greeks(S, K, T, SIG, R, Q, CALL), name)
@@ -85,6 +91,7 @@ def test_display_unit_helpers():
 
 # --- implied volatility -------------------------------------------------
 
+
 @pytest.mark.parametrize("true_sigma", [0.05, 0.15, 0.35, 0.8, 2.0, 4.5])
 def test_iv_round_trips(true_sigma):
     p = price(S, 100.0, T, true_sigma, R, Q, CALL)
@@ -106,12 +113,15 @@ def test_iv_refuses_when_vega_is_negligible():
     assert res.status.item() == IVStatus.NO_VEGA
 
 
-@pytest.mark.parametrize("bad,expected", [
-    (0.0, IVStatus.NO_QUOTE),
-    (-1.0, IVStatus.NO_QUOTE),
-    (float("nan"), IVStatus.NO_QUOTE),
-    (1e9, IVStatus.ABOVE_BOUND),
-])
+@pytest.mark.parametrize(
+    "bad,expected",
+    [
+        (0.0, IVStatus.NO_QUOTE),
+        (-1.0, IVStatus.NO_QUOTE),
+        (float("nan"), IVStatus.NO_QUOTE),
+        (1e9, IVStatus.ABOVE_BOUND),
+    ],
+)
 def test_iv_rejects_unusable_prices(bad, expected):
     res = implied_vol(bad, S, K, T, R, Q, CALL)
     assert np.isnan(float(res.iv))
@@ -150,10 +160,10 @@ def test_mid_price_treats_provider_zeros_as_no_quote():
     bid = np.array([0.0, 1.0, 0.0, 5.0, 5.0])
     ask = np.array([0.0, 1.2, 3.0, 4.0, 5.2])
     mid = mid_price(bid, ask)
-    assert np.isnan(mid[0])        # both zero
+    assert np.isnan(mid[0])  # both zero
     assert mid[1] == pytest.approx(1.1)
-    assert np.isnan(mid[2])        # one-sided
-    assert np.isnan(mid[3])        # crossed (ask < bid)
+    assert np.isnan(mid[2])  # one-sided
+    assert np.isnan(mid[3])  # crossed (ask < bid)
     assert mid[4] == pytest.approx(5.1)
 
 

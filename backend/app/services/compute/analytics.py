@@ -35,7 +35,7 @@ class MetricDef:
     id: str
     label: str
     func: Callable[[ChainSnapshot], float | None]
-    unit: str          # "vol" | "ratio" | "currency" | "shares"
+    unit: str  # "vol" | "ratio" | "currency" | "shares"
     description: str
 
 
@@ -86,7 +86,9 @@ def _slice_expiry(snap: ChainSnapshot, expiry: date) -> np.ndarray:
 
 
 @chain_metric(
-    "atm_iv", "ATM IV", "vol",
+    "atm_iv",
+    "ATM IV",
+    "vol",
     "Implied volatility interpolated at the money (log-moneyness 0) for the "
     "front expiration. The single most-quoted number about a chain.",
 )
@@ -104,7 +106,9 @@ def atm_iv(snap: ChainSnapshot) -> float | None:
 
 
 @chain_metric(
-    "skew_25d", "25-delta skew", "vol",
+    "skew_25d",
+    "25-delta skew",
+    "vol",
     "IV of the 25-delta put minus IV of the 25-delta call, front expiration. "
     "Positive means downside protection is bid up relative to upside.",
 )
@@ -126,7 +130,9 @@ def skew_25d(snap: ChainSnapshot) -> float | None:
 
 
 @chain_metric(
-    "put_call_volume", "Put/Call volume", "ratio",
+    "put_call_volume",
+    "Put/Call volume",
+    "ratio",
     "Total put contract volume divided by total call volume across the chain.",
 )
 def put_call_volume(snap: ChainSnapshot) -> float | None:
@@ -136,7 +142,9 @@ def put_call_volume(snap: ChainSnapshot) -> float | None:
 
 
 @chain_metric(
-    "put_call_oi", "Put/Call OI", "ratio",
+    "put_call_oi",
+    "Put/Call OI",
+    "ratio",
     "Total put open interest divided by total call open interest.",
 )
 def put_call_oi(snap: ChainSnapshot) -> float | None:
@@ -146,7 +154,9 @@ def put_call_oi(snap: ChainSnapshot) -> float | None:
 
 
 @chain_metric(
-    "max_pain", "Max pain", "currency",
+    "max_pain",
+    "Max pain",
+    "currency",
     "The strike at which the total intrinsic value of all open contracts in "
     "the front expiration is smallest. A descriptive statistic about where "
     "open interest is concentrated, not a prediction.",
@@ -171,7 +181,9 @@ def max_pain(snap: ChainSnapshot) -> float | None:
 
 
 @chain_metric(
-    "total_gamma", "Net gamma exposure", "shares",
+    "total_gamma",
+    "Net gamma exposure",
+    "shares",
     "Sum of gamma * open interest * contract multiplier * spot, calls minus "
     "puts. The commonly used 'GEX' aggregate; sign convention here is from "
     "the perspective of a dealer short calls and long puts.",
@@ -186,7 +198,9 @@ def total_gamma(snap: ChainSnapshot) -> float | None:
 
 
 @chain_metric(
-    "iv_term_slope", "IV term slope", "vol",
+    "iv_term_slope",
+    "IV term slope",
+    "vol",
     "ATM IV of the second expiration minus the front. Positive is contango "
     "(the usual state); negative is backwardation, typical around an event.",
 )

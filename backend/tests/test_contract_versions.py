@@ -44,8 +44,13 @@ def _ref(isin: str, strike: float, right: Right = Right.CALL):
     from app.domain.contracts import ContractRef
 
     return ContractRef(
-        symbol=f"EUX:{isin}", venue=Venue.EUREX, root="SAP",
-        expiration=EXPIRY, right=right, strike=strike, currency="EUR",
+        symbol=f"EUX:{isin}",
+        venue=Venue.EUREX,
+        root="SAP",
+        expiration=EXPIRY,
+        right=right,
+        strike=strike,
+        currency="EUR",
     )
 
 
@@ -70,8 +75,7 @@ async def test_an_adjusted_contract_links_to_the_one_it_replaced(db):
         underlying.id,
         [
             _Raw(_ref("DE000AAAAAA1", 92.0), version_nr=0, generation_nr=7),
-            _Raw(_ref("DE000BBBBBB2", 91.49), version_nr=1, generation_nr=7,
-                 original_strike=92.0),
+            _Raw(_ref("DE000BBBBBB2", 91.49), version_nr=1, generation_nr=7, original_strike=92.0),
             # A fresh, unadjusted contract at the round strike. This is the
             # row that makes matching on original strike alone ambiguous.
             _Raw(_ref("DE000CCCCCC3", 92.0), version_nr=0, generation_nr=8),
@@ -101,8 +105,7 @@ async def test_an_ambiguous_match_leaves_the_link_null(db):
         [
             _Raw(_ref("DE000AAAAAA1", 92.0), version_nr=0, generation_nr=7),
             _Raw(_ref("DE000DDDDDD4", 92.0), version_nr=0, generation_nr=7),
-            _Raw(_ref("DE000BBBBBB2", 91.49), version_nr=1, generation_nr=7,
-                 original_strike=92.0),
+            _Raw(_ref("DE000BBBBBB2", 91.49), version_nr=1, generation_nr=7, original_strike=92.0),
         ],
         seen_at=NOW,
     )
@@ -165,8 +168,7 @@ async def test_the_series_read_reports_the_break_instead_of_stitching(db):
         underlying.id,
         [
             _Raw(_ref("DE000AAAAAA1", 92.0), version_nr=0, generation_nr=7),
-            _Raw(_ref("DE000BBBBBB2", 91.49), version_nr=1, generation_nr=7,
-                 original_strike=92.0),
+            _Raw(_ref("DE000BBBBBB2", 91.49), version_nr=1, generation_nr=7, original_strike=92.0),
         ],
         seen_at=NOW,
     )

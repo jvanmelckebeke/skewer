@@ -24,13 +24,9 @@ class OptionDailyStat(Base):
     """
 
     __tablename__ = "option_daily_stats"
-    __table_args__ = (
-        Index("ix_daily_session_contract", "session_date", "contract_id"),
-    )
+    __table_args__ = (Index("ix_daily_session_contract", "session_date", "contract_id"),)
 
-    contract_id: Mapped[int] = mapped_column(
-        ForeignKey("option_contracts.id", ondelete="CASCADE"), primary_key=True
-    )
+    contract_id: Mapped[int] = mapped_column(ForeignKey("option_contracts.id", ondelete="CASCADE"), primary_key=True)
     # Exchange-local session date (America/New_York), not a UTC date — the
     # distinction matters because the EOD snapshot runs at 21:10 UTC, which is
     # already the next calendar day for part of the year in other zones.

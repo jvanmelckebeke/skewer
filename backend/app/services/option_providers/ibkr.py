@@ -86,8 +86,12 @@ class IbkrOptionProvider:
         return None
 
     async def fetch_subset(
-        self, symbol: str, under_con_id: int, contracts: list[Quotable],
-        slot: datetime, base_minutes: int,
+        self,
+        symbol: str,
+        under_con_id: int,
+        contracts: list[Quotable],
+        slot: datetime,
+        base_minutes: int,
     ) -> RawChain:
         """Quote ``contracts`` for ``slot``; the rows are for the persist path."""
         job = await self._run([c.con_id for c in contracts], under_con_id)
@@ -106,17 +110,29 @@ class IbkrOptionProvider:
             if reason:
                 dropped[reason] += 1
                 continue
-            quotes.append(RawOptionQuote(
-                ref=ref, bid=q.bid, ask=q.ask, last=q.last,
-                last_trade_at=q.last_trade_time, volume=int(q.volume or 0),
-                # Open interest comes from Eurex, not from here.
-                open_interest=None, iv_provider=None,
-                contract_size=ref.contract_size, currency=ref.currency,
-            ))
+            quotes.append(
+                RawOptionQuote(
+                    ref=ref,
+                    bid=q.bid,
+                    ask=q.ask,
+                    last=q.last,
+                    last_trade_at=q.last_trade_time,
+                    volume=int(q.volume or 0),
+                    # Open interest comes from Eurex, not from here.
+                    open_interest=None,
+                    iv_provider=None,
+                    contract_size=ref.contract_size,
+                    currency=ref.currency,
+                )
+            )
         if dropped:
             logger.warning(
                 "%s: IBKR slot %s kept %d of %d quotes; dropped %s",
-                symbol, slot.isoformat(), len(quotes), len(job.quotes), dict(dropped),
+                symbol,
+                slot.isoformat(),
+                len(quotes),
+                len(job.quotes),
+                dict(dropped),
             )
 
         spot, bid, ask, close = self._spot(job.underlying, window_end)
@@ -128,7 +144,10 @@ class IbkrOptionProvider:
             # same job, so the two cannot be in different currencies.
             spot_currency=None,
             venue=self.venue,
-            spot=spot, bid=bid, ask=ask, previous_close=close,
+            spot=spot,
+            bid=bid,
+            ask=ask,
+            previous_close=close,
             market_state=None,
             session_date=slot.astimezone(spec_for(self.venue).expiry_tz).date(),
             fetched_at=datetime.now(tz=timezone.utc),

@@ -78,7 +78,9 @@ def _row_key(product: str, row: CatalogRow) -> Key:
 
 
 def match(
-    product: str, rows: list[CatalogRow], contracts: list[ContractInfo],
+    product: str,
+    rows: list[CatalogRow],
+    contracts: list[ContractInfo],
     adjusted_suffix: re.Pattern[str],
 ) -> MatchResult:
     """Link ``rows`` (one underlying's live contracts) to ``contracts``."""
@@ -100,7 +102,5 @@ def match(
             result.unmatched_rows += len(row_ids)
         else:
             result.ambiguous += len(row_ids)
-    result.unmatched_ibkr = sum(
-        len(ids) for key, ids in ibkr.items() if key[0] == product and key not in stored
-    )
+    result.unmatched_ibkr = sum(len(ids) for key, ids in ibkr.items() if key[0] == product and key not in stored)
     return result

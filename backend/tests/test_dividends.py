@@ -29,8 +29,7 @@ SPOT = 100.0
 RATE = 0.04
 
 
-def _chain(q: float, tenors=(0.25, 0.5), strikes=(96.0, 98.0, 100.0, 102.0, 104.0),
-           sigma: float = 0.30):
+def _chain(q: float, tenors=(0.25, 0.5), strikes=(96.0, 98.0, 100.0, 102.0, 104.0), sigma: float = 0.30):
     """A European chain priced at a known yield, calls and puts at every strike."""
     strike, tenor, is_call, mark = [], [], [], []
     for t in tenors:
@@ -39,12 +38,12 @@ def _chain(q: float, tenors=(0.25, 0.5), strikes=(96.0, 98.0, 100.0, 102.0, 104.
                 strike.append(k)
                 tenor.append(t)
                 is_call.append(call)
-                mark.append(
-                    float(price(SPOT, k, t, sigma, RATE, q, CALL if call else PUT))
-                )
+                mark.append(float(price(SPOT, k, t, sigma, RATE, q, CALL if call else PUT)))
     return (
-        np.array(strike), np.array(tenor),
-        np.array(is_call, dtype=bool), np.array(mark),
+        np.array(strike),
+        np.array(tenor),
+        np.array(is_call, dtype=bool),
+        np.array(mark),
     )
 
 
@@ -110,9 +109,7 @@ def test_strikes_far_from_the_money_are_not_used():
     """Deep in-the-money marks are nearly all intrinsic, with the widest
     relative spreads and the largest early-exercise premium on an American
     contract. Both arguments point at the same window."""
-    wide = implied_yield_by_expiry(
-        SPOT, *_chain(0.03, strikes=(40.0, 60.0, 160.0, 180.0, 200.0)), RATE
-    )
+    wide = implied_yield_by_expiry(SPOT, *_chain(0.03, strikes=(40.0, 60.0, 160.0, 180.0, 200.0)), RATE)
 
     assert wide == {}
 
@@ -167,8 +164,7 @@ async def test_the_collector_records_the_yield_it_measured(db):
     underlying = await repo.create("DIVY", "Divy Inc")
     assert float(underlying.dividend_yield or 0.0) == 0.0
 
-    await persist_chain(db, underlying.id, await _priced_chain("DIVY", 0.05),
-                        full=True, now=NOW)
+    await persist_chain(db, underlying.id, await _priced_chain("DIVY", 0.05), full=True, now=NOW)
 
     refreshed = await repo.get_by_symbol("DIVY")
     assert float(refreshed.dividend_yield) == pytest.approx(0.05, abs=1e-6)
@@ -187,8 +183,7 @@ async def test_a_stated_yield_outranks_a_measured_one(db):
     underlying = await repo.create("MANU", "Manu Inc")
     await underlying_service.update_underlying(db, "MANU", {"dividend_yield": 0.09})
 
-    await persist_chain(db, underlying.id, await _priced_chain("MANU", 0.05),
-                        full=True, now=NOW, imply_dividends=False)
+    await persist_chain(db, underlying.id, await _priced_chain("MANU", 0.05), full=True, now=NOW, imply_dividends=False)
 
     refreshed = await repo.get_by_symbol("MANU")
     assert float(refreshed.dividend_yield) == pytest.approx(0.09)

@@ -28,7 +28,9 @@ class UnderlyingCreate(BaseModel):
 class UnderlyingUpdate(BaseModel):
     is_active: bool | None = None
     dividend_yield: float | None = Field(
-        None, ge=0, le=1,
+        None,
+        ge=0,
+        le=1,
         description="Continuous dividend yield used by the greeks. Setting it marks the value as manual.",
     )
 

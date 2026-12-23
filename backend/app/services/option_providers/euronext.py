@@ -181,9 +181,7 @@ class EuronextOptionProvider(OptionProvider):
 
     # ---------------------------------------------------------------- HTTP
 
-    async def _instrument(
-        self, client: httpx.AsyncClient, identifier: str, exchange: str
-    ) -> dict | None:
+    async def _instrument(self, client: httpx.AsyncClient, identifier: str, exchange: str) -> dict | None:
         """One ``instrumentDetail`` call. ``None`` when the contract is absent.
 
         A missing contract is the *expected* outcome for most of an enumerated
@@ -328,8 +326,7 @@ class EuronextOptionProvider(OptionProvider):
     async def fetch_chain(self, symbol: str, product: str | None = None) -> RawChain:
         if not self.configured:
             raise ChainUnavailable(
-                "Euronext requires an auth key; set EURONEXT_AUTH_KEY. "
-                "Euronext London issues one per licence."
+                "Euronext requires an auth key; set EURONEXT_AUTH_KEY. Euronext London issues one per licence."
             )
 
         exchange, code = self.product_for(symbol, product)
@@ -337,8 +334,7 @@ class EuronextOptionProvider(OptionProvider):
         spot = (spot_block or {}).get("spot")
         if not spot:
             raise ChainUnavailable(
-                f"No spot for {symbol!r}; cannot enumerate a Euronext strike grid "
-                f"without a price level to bracket."
+                f"No spot for {symbol!r}; cannot enumerate a Euronext strike grid without a price level to bracket."
             )
 
         today = datetime.now(tz=_SPEC.expiry_tz).date()
@@ -353,7 +349,9 @@ class EuronextOptionProvider(OptionProvider):
             logger.warning(
                 "%s: grid of %d exceeds EURONEXT_MAX_REQUESTS=%d; truncating to the "
                 "nearest maturities. Widen the cap or narrow the strike window.",
-                symbol, len(candidates), self._max_requests,
+                symbol,
+                len(candidates),
+                self._max_requests,
             )
             candidates = candidates[: self._max_requests]
 
@@ -386,8 +384,10 @@ class EuronextOptionProvider(OptionProvider):
         )
 
     async def _gather(
-        self, candidates: list[tuple[tuple[int, int], float, Right]],
-        code: str, exchange: str,
+        self,
+        candidates: list[tuple[tuple[int, int], float, Right]],
+        code: str,
+        exchange: str,
     ) -> list[RawOptionQuote]:
         """Fetch the grid, bounded in concurrency.
 
@@ -400,6 +400,7 @@ class EuronextOptionProvider(OptionProvider):
         quotes: list[RawOptionQuote] = []
 
         async with httpx.AsyncClient(timeout=self._timeout) as client:
+
             async def one(maturity, strike, right):
                 identifier = symbology.instrument_code(code, right, maturity, strike)
                 async with semaphore:
@@ -408,9 +409,7 @@ class EuronextOptionProvider(OptionProvider):
                     return None
                 return self._to_quote(payload, identifier, exchange)
 
-            results = await asyncio.gather(
-                *(one(m, s, r) for m, s, r in candidates), return_exceptions=True
-            )
+            results = await asyncio.gather(*(one(m, s, r) for m, s, r in candidates), return_exceptions=True)
 
         auth_error: Exception | None = None
         for result in results:
@@ -425,9 +424,7 @@ class EuronextOptionProvider(OptionProvider):
             raise auth_error
         return quotes
 
-    def _to_quote(
-        self, payload: dict, identifier: str, exchange: str
-    ) -> RawOptionQuote | None:
+    def _to_quote(self, payload: dict, identifier: str, exchange: str) -> RawOptionQuote | None:
         instr = payload.get("instr") or {}
         if str(instr.get("type") or "").upper() not in ("OPT", ""):
             return None
@@ -465,7 +462,9 @@ class EuronextOptionProvider(OptionProvider):
         except symbology.EuronextParseError:
             logger.warning(
                 "Euronext metadata contradicts identifier %s (strikePx=%r denom=%r)",
-                identifier, instr.get("strikePx"), strike_denominator,
+                identifier,
+                instr.get("strikePx"),
+                strike_denominator,
             )
             return None
 

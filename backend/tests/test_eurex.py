@@ -36,6 +36,7 @@ BMW_ROW = {
 
 # --------------------------------------------------------------- identity
 
+
 def test_eurex_key_is_namespaced_isin():
     assert eurex.key_for("DE000F2P1J24") == "EUX:DE000F2P1J24"
     assert eurex.isin_of("EUX:DE000F2P1J24") == "DE000F2P1J24"
@@ -50,8 +51,11 @@ def test_eurex_and_occ_namespaces_cannot_collide():
     """
     occ = ContractRef.parse("NVDA260821C00002500")
     eux = eurex.contract_ref(
-        isin="DE000F2P1J24", product="BMW", expiration=date(2028, 6, 16),
-        right=Right.CALL, strike=36.0,
+        isin="DE000F2P1J24",
+        product="BMW",
+        expiration=date(2028, 6, 16),
+        right=Right.CALL,
+        strike=36.0,
     )
     assert not eurex.is_eurex_key(occ.symbol)
     assert eurex.is_eurex_key(eux.symbol)
@@ -80,19 +84,19 @@ def test_right_and_exercise_mapping():
 
 # ------------------------------------------------------------------ venue
 
+
 def test_expiry_instant_is_venue_dependent():
     """The bug this prevents is a whole trading day of tenor error at 0DTE."""
     occ = ContractRef.parse("NVDA260821C00002500")
     eux = eurex.contract_ref(
-        isin="DE000F2P1J24", product="BMW", expiration=date(2026, 8, 21),
-        right=Right.CALL, strike=36.0,
+        isin="DE000F2P1J24",
+        product="BMW",
+        expiration=date(2026, 8, 21),
+        right=Right.CALL,
+        strike=36.0,
     )
-    assert occ.expires_at() == datetime(
-        2026, 8, 21, 16, 0, tzinfo=spec_for(Venue.OCC).expiry_tz
-    )
-    assert eux.expires_at() == datetime(
-        2026, 8, 21, 17, 30, tzinfo=spec_for(Venue.EUREX).expiry_tz
-    )
+    assert occ.expires_at() == datetime(2026, 8, 21, 16, 0, tzinfo=spec_for(Venue.OCC).expiry_tz)
+    assert eux.expires_at() == datetime(2026, 8, 21, 17, 30, tzinfo=spec_for(Venue.EUREX).expiry_tz)
     # 17:30 Berlin is 11:30 New York, so the Eurex contract dies first.
     assert eux.expires_at() < occ.expires_at()
 
@@ -108,6 +112,7 @@ def test_occ_refs_carry_their_venue_defaults():
 
 
 # ------------------------------------------------------------ feed mapping
+
 
 def test_contract_row_maps_to_a_quote():
     provider = EurexOptionProvider()
@@ -174,6 +179,7 @@ def test_product_code_resolution():
 
 # ------------------------------------------------- settlement as a mark
 
+
 def test_settlement_becomes_the_mark_when_there_is_no_book():
     """The rule that makes a European chain priceable at all.
 
@@ -188,7 +194,7 @@ def test_settlement_becomes_the_mark_when_there_is_no_book():
     mark = mid_price(bid, ask)
     mark = np.where(np.isfinite(mark), mark, settlement)
 
-    assert mark[0] == 2.96              # no book -> settlement
+    assert mark[0] == 2.96  # no book -> settlement
     assert mark[1] == pytest.approx(1.1)  # real two-sided quote wins
 
 
@@ -201,12 +207,19 @@ def test_settlement_priced_chain_solves_for_iv():
     """
     now = datetime(2026, 9, 8, 8, 0, tzinfo=timezone.utc)
     ref = eurex.contract_ref(
-        isin="DE000F376HK3", product="BMW", expiration=date(2026, 10, 9),
-        right=Right.PUT, strike=64.0,
+        isin="DE000F376HK3",
+        product="BMW",
+        expiration=date(2026, 10, 9),
+        right=Right.PUT,
+        strike=64.0,
     )
     res = implied_vol(
-        np.array([2.96]), 62.80, np.array([64.0]),
-        np.array([ref.year_fraction(now)]), 0.04, 0.0701,
+        np.array([2.96]),
+        62.80,
+        np.array([64.0]),
+        np.array([ref.year_fraction(now)]),
+        0.04,
+        0.0701,
         np.array([PUT]),
     )
     assert res.status[0] == "ok"
@@ -218,8 +231,6 @@ def test_no_settlement_and_no_book_implies_nothing():
     mark = mid_price(np.array([np.nan]), np.array([np.nan]))
     settlement = np.array([np.nan])
     mark = np.where(np.isfinite(mark), mark, settlement)
-    res = implied_vol(
-        mark, 62.80, np.array([64.0]), np.array([0.08]), 0.04, 0.0701, np.array([CALL])
-    )
+    res = implied_vol(mark, 62.80, np.array([64.0]), np.array([0.08]), 0.04, 0.0701, np.array([CALL]))
     assert not np.isfinite(res.iv[0])
     assert res.status[0] == "no_quote"

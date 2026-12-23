@@ -66,9 +66,7 @@ async def test_a_failing_spot_source_reads_as_no_spot():
 
 def _euronext_with_book(monkeypatch, spot_currency: str) -> EuronextOptionProvider:
     """A configured Euronext provider whose options settle in EUR."""
-    provider = EuronextOptionProvider(
-        spot_source=FakeSpot({"regularMarketPrice": 34.0, "currency": spot_currency})
-    )
+    provider = EuronextOptionProvider(spot_source=FakeSpot({"regularMarketPrice": 34.0, "currency": spot_currency}))
     provider._auth_key = "test"
     quote = replace(make_quote("PHIA", date(2026, 12, 18), Right.CALL, 34.0), currency="EUR")
 
@@ -189,13 +187,14 @@ async def test_an_unreachable_venue_is_try_later_not_no_options(db, default_grou
     assert "Try again later" in caught.value.detail
 
 
-async def test_detection_cannot_conclude_no_options_past_a_venue_that_was_down(
-    db, default_group, monkeypatch
-):
-    _route(monkeypatch, {
-        Venue.OCC: Verdict(error=YahooThrottled("blocked")),
-        Venue.EUREX: Verdict((False, "")),
-    })
+async def test_detection_cannot_conclude_no_options_past_a_venue_that_was_down(db, default_group, monkeypatch):
+    _route(
+        monkeypatch,
+        {
+            Venue.OCC: Verdict(error=YahooThrottled("blocked")),
+            Venue.EUREX: Verdict((False, "")),
+        },
+    )
 
     with pytest.raises(HTTPException) as caught:
         await underlying_service.add_underlying(db, "NVDA")
@@ -204,10 +203,13 @@ async def test_detection_cannot_conclude_no_options_past_a_venue_that_was_down(
 
 
 async def test_a_venue_that_answers_still_wins_when_another_is_down(db, default_group, monkeypatch):
-    _route(monkeypatch, {
-        Venue.OCC: Verdict(error=YahooThrottled("blocked")),
-        Venue.EUREX: Verdict((True, "BMW")),
-    })
+    _route(
+        monkeypatch,
+        {
+            Venue.OCC: Verdict(error=YahooThrottled("blocked")),
+            Venue.EUREX: Verdict((True, "BMW")),
+        },
+    )
 
     row = await underlying_service.add_underlying(db, "BMW.DE")
 

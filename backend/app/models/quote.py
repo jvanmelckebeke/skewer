@@ -30,9 +30,7 @@ class OptionQuote(Base):
 
     __tablename__ = "option_quotes"
 
-    contract_id: Mapped[int] = mapped_column(
-        ForeignKey("option_contracts.id", ondelete="CASCADE"), primary_key=True
-    )
+    contract_id: Mapped[int] = mapped_column(ForeignKey("option_contracts.id", ondelete="CASCADE"), primary_key=True)
     # Snapped to the poll grid (app/domain/cadence.floor_to_slot) so every
     # contract captured in one poll shares a timestamp — a stored cross-section
     # is genuinely simultaneous, which is what makes an IV surface meaningful.
@@ -92,9 +90,7 @@ class UnderlyingQuote(Base):
 
     __tablename__ = "underlying_quotes"
 
-    underlying_id: Mapped[int] = mapped_column(
-        ForeignKey("underlyings.id", ondelete="CASCADE"), primary_key=True
-    )
+    underlying_id: Mapped[int] = mapped_column(ForeignKey("underlyings.id", ondelete="CASCADE"), primary_key=True)
     ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
 
     price: Mapped[float] = mapped_column(Numeric(14, 4, asdecimal=False))

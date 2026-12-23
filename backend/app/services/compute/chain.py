@@ -35,8 +35,8 @@ class ChainSnapshot:
     spot: float
     refs: list[ContractRef]
     strike: np.ndarray
-    tenor: np.ndarray          # years to expiry, ACT/365
-    is_call: np.ndarray        # bool
+    tenor: np.ndarray  # years to expiry, ACT/365
+    is_call: np.ndarray  # bool
     mark: np.ndarray
     iv: np.ndarray
     iv_status: np.ndarray
@@ -98,9 +98,7 @@ def enrich(
     strike = np.array([r.strike for r in refs], dtype=float)
     tenor = np.array([r.year_fraction(now) for r in refs], dtype=float)
     is_call = np.array([r.right is Right.CALL for r in refs], dtype=bool)
-    is_american = np.array(
-        [r.exercise_style is ExerciseStyle.AMERICAN for r in refs], dtype=bool
-    )
+    is_american = np.array([r.exercise_style is ExerciseStyle.AMERICAN for r in refs], dtype=bool)
     phi = np.where(is_call, bs.CALL, bs.PUT)
 
     # Recompute only what was not handed to us. A stored NaN is a real answer
@@ -114,9 +112,7 @@ def enrich(
         mark = np.where(np.isfinite(stored), stored, computed)
 
     if stored_iv is None:
-        res = implied_vol(
-            mark, spot, strike, tenor, rate, dividend_yield, phi, american=is_american
-        )
+        res = implied_vol(mark, spot, strike, tenor, rate, dividend_yield, phi, american=is_american)
         iv, status = res.iv, res.status
     else:
         iv = np.asarray(stored_iv, dtype=float)
@@ -144,10 +140,21 @@ def enrich(
     model_price = am.price(spot, strike, tenor, safe_iv, rate, dividend_yield, phi)
 
     return ChainSnapshot(
-        ts=now, spot=spot, refs=refs, strike=strike, tenor=tenor, is_call=is_call,
-        mark=mark, iv=iv, iv_status=status,
+        ts=now,
+        spot=spot,
+        refs=refs,
+        strike=strike,
+        tenor=tenor,
+        is_call=is_call,
+        mark=mark,
+        iv=iv,
+        iv_status=status,
         volume=np.zeros(n) if volume is None else np.asarray(volume, dtype=float),
         open_interest=np.zeros(n) if open_interest is None else np.asarray(open_interest, dtype=float),
-        delta=blank(g.delta), gamma=blank(g.gamma), vega=blank(g.vega),
-        theta=blank(g.theta), rho=blank(g.rho), model_price=blank(model_price),
+        delta=blank(g.delta),
+        gamma=blank(g.gamma),
+        vega=blank(g.vega),
+        theta=blank(g.theta),
+        rho=blank(g.rho),
+        model_price=blank(model_price),
     )

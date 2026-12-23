@@ -22,8 +22,11 @@ def build_snapshot(**kw):
     bid = np.array([q.bid for q in chain.quotes], dtype=float)
     ask = np.array([q.ask for q in chain.quotes], dtype=float)
     return enrich(
-        refs=[q.ref for q in chain.quotes], now=NOW, spot=chain.spot,
-        bid=bid, ask=ask,
+        refs=[q.ref for q in chain.quotes],
+        now=NOW,
+        spot=chain.spot,
+        bid=bid,
+        ask=ask,
         volume=np.array([q.volume for q in chain.quotes], dtype=float),
         open_interest=np.array([q.open_interest for q in chain.quotes], dtype=float),
     )
@@ -90,11 +93,16 @@ def test_unpriced_contracts_do_not_poison_aggregates():
     """A single NaN in a sum makes the sum NaN — greeks must be masked, not zeroed."""
     chain = make_chain()
     n = len(chain.quotes)
-    bid = np.full(n, np.nan)   # no two-sided quotes at all
+    bid = np.full(n, np.nan)  # no two-sided quotes at all
     ask = np.full(n, np.nan)
     snap = enrich(
-        refs=[q.ref for q in chain.quotes], now=NOW, spot=chain.spot, bid=bid, ask=ask,
-        volume=np.ones(n), open_interest=np.full(n, 100.0),
+        refs=[q.ref for q in chain.quotes],
+        now=NOW,
+        spot=chain.spot,
+        bid=bid,
+        ask=ask,
+        volume=np.ones(n),
+        open_interest=np.full(n, 100.0),
     )
     assert not snap.priced.any()
     out = compute_all(snap)

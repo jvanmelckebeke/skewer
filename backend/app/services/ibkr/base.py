@@ -87,9 +87,7 @@ class IbkrGateway(Protocol):
         """The option chain on ``exchange`` for the underlying with this conId."""
         ...
 
-    async def submit_snapshots(
-        self, con_ids: list[int], underlying: int, priority: str = "bulk"
-    ) -> SnapshotJob:
+    async def submit_snapshots(self, con_ids: list[int], underlying: int, priority: str = "bulk") -> SnapshotJob:
         """Queue one read per conId, plus two of the underlying around them."""
         ...
 

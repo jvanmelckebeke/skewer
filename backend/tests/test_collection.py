@@ -52,7 +52,7 @@ async def test_intraday_poll_applies_cadence(db):
     per_expiry = len(chain.quotes) // 4
     assert result.persisted == per_expiry
     assert result.new_contracts == len(chain.quotes)  # all still catalogued
-    assert result.daily_rows == 0                      # intraday writes no OI
+    assert result.daily_rows == 0  # intraday writes no OI
 
 
 async def test_leaps_are_never_persisted_intraday(db):
@@ -100,9 +100,9 @@ async def test_provider_zero_quotes_store_as_null_not_zero(db):
 
     u = await _underlying(db, "ZERO")
     chain = make_chain(symbol="ZERO", today=TODAY, dtes=(3,), strikes=(100.0,))
-    chain = replace(chain, quotes=[
-        make_quote("ZERO", TODAY + timedelta(days=3), Right.CALL, 100.0, bid=None, ask=None)
-    ])
+    chain = replace(
+        chain, quotes=[make_quote("ZERO", TODAY + timedelta(days=3), Right.CALL, 100.0, bid=None, ask=None)]
+    )
     await persist_chain(db, u.id, chain, full=False, now=NOW)
 
     row = (await db.execute(select(OptionQuote))).scalars().one()

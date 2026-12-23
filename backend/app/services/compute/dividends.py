@@ -127,9 +127,7 @@ def implied_yield_by_expiry(
         # One forward per strike, then the median. The mean would let a single
         # crossed or stale mid drag the estimate; parity's whole appeal here is
         # that every pair is an independent estimate of the same quantity.
-        forwards = np.array(
-            [k + np.exp(rate * t) * (calls[k] - puts[k]) for k in shared], dtype=float
-        )
+        forwards = np.array([k + np.exp(rate * t) * (calls[k] - puts[k]) for k in shared], dtype=float)
         forward = float(np.median(forwards[np.isfinite(forwards)]))
         if not (forward > 0):
             continue
@@ -142,9 +140,7 @@ def implied_yield_by_expiry(
     return out
 
 
-def yield_per_contract(
-    by_expiry: dict[float, float], tenor: np.ndarray, fallback: float
-) -> np.ndarray:
+def yield_per_contract(by_expiry: dict[float, float], tenor: np.ndarray, fallback: float) -> np.ndarray:
     """Broadcast per-expiry yields back onto a contract-aligned array.
 
     Contracts in an expiry parity could not answer for get ``fallback``, which

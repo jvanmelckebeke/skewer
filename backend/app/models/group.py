@@ -30,9 +30,7 @@ class Group(Base):
     position: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    underlyings: Mapped[list["Underlying"]] = relationship(
-        secondary=group_underlyings, lazy="selectin"
-    )
+    underlyings: Mapped[list["Underlying"]] = relationship(secondary=group_underlyings, lazy="selectin")
 
 
 from app.models.underlying import Underlying  # noqa: E402, F401

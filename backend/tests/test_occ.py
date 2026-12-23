@@ -23,13 +23,16 @@ def test_parses_puts_and_large_strikes():
     assert ref.expiration == date(2027, 12, 17)
 
 
-@pytest.mark.parametrize("occ", [
-    "NVDA260821C0000250",     # strike too short
-    "NVDA2608X1C00002500",    # non-numeric date
-    "NVDA269921C00002500",    # impossible month
-    "C00002500",              # no root
-    "",
-])
+@pytest.mark.parametrize(
+    "occ",
+    [
+        "NVDA260821C0000250",  # strike too short
+        "NVDA2608X1C00002500",  # non-numeric date
+        "NVDA269921C00002500",  # impossible month
+        "C00002500",  # no root
+        "",
+    ],
+)
 def test_rejects_malformed(occ):
     with pytest.raises(OccParseError):
         ContractRef.parse(occ)

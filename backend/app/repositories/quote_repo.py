@@ -18,7 +18,7 @@ UPSERT_CHUNK_ROWS = 1000
 
 def _chunked(rows: list[dict], size: int) -> Iterator[list[dict]]:
     for start in range(0, len(rows), size):
-        yield rows[start:start + size]
+        yield rows[start : start + size]
 
 
 class QuoteRepository:
@@ -42,8 +42,18 @@ class QuoteRepository:
                 index_elements=["contract_id", "ts"],
                 set_={
                     c: stmt.excluded[c]
-                    for c in ("bid", "ask", "mark", "last", "last_trade_at",
-                              "volume", "spot", "iv", "iv_provider", "iv_status")
+                    for c in (
+                        "bid",
+                        "ask",
+                        "mark",
+                        "last",
+                        "last_trade_at",
+                        "volume",
+                        "spot",
+                        "iv",
+                        "iv_provider",
+                        "iv_status",
+                    )
                 },
             )
             await self.db.execute(stmt)
@@ -70,9 +80,18 @@ class QuoteRepository:
                 index_elements=["contract_id", "session_date"],
                 set_={
                     c: stmt.excluded[c]
-                    for c in ("open_interest", "volume", "close_bid", "close_ask",
-                              "close_mark", "close_last", "close_spot", "close_iv",
-                              "close_iv_provider", "captured_at")
+                    for c in (
+                        "open_interest",
+                        "volume",
+                        "close_bid",
+                        "close_ask",
+                        "close_mark",
+                        "close_last",
+                        "close_spot",
+                        "close_iv",
+                        "close_iv_provider",
+                        "captured_at",
+                    )
                 },
             )
             await self.db.execute(stmt)
@@ -96,9 +115,7 @@ class QuoteRepository:
         )
         return result.scalars().first()
 
-    async def snapshot_at(
-        self, underlying_id: int, ts: datetime, expiration: date | None = None
-    ) -> list[tuple]:
+    async def snapshot_at(self, underlying_id: int, ts: datetime, expiration: date | None = None) -> list[tuple]:
         """Every stored quote for an underlying at exactly one slot.
 
         Exact-match on ``ts`` rather than a window, because the grid guarantees
@@ -109,18 +126,29 @@ class QuoteRepository:
         """
         stmt = (
             select(
-                OptionContract.id, OptionContract.symbol,
+                OptionContract.id,
+                OptionContract.symbol,
                 # The contract's terms travel with the quote because the
                 # caller rebuilds a ContractRef per row. They used to be
                 # re-parsed out of the OCC symbol, which is not possible for a
                 # Eurex ISIN — it encodes nothing.
-                OptionContract.venue, OptionContract.expiration,
-                OptionContract.strike, OptionContract.right,
-                OptionContract.exercise_style, OptionContract.contract_size,
+                OptionContract.venue,
+                OptionContract.expiration,
+                OptionContract.strike,
+                OptionContract.right,
+                OptionContract.exercise_style,
+                OptionContract.contract_size,
                 OptionContract.currency,
-                OptionQuote.bid, OptionQuote.ask, OptionQuote.mark, OptionQuote.last,
-                OptionQuote.last_trade_at, OptionQuote.volume, OptionQuote.spot,
-                OptionQuote.iv, OptionQuote.iv_provider, OptionQuote.iv_status,
+                OptionQuote.bid,
+                OptionQuote.ask,
+                OptionQuote.mark,
+                OptionQuote.last,
+                OptionQuote.last_trade_at,
+                OptionQuote.volume,
+                OptionQuote.spot,
+                OptionQuote.iv,
+                OptionQuote.iv_provider,
+                OptionQuote.iv_status,
             )
             .join(OptionQuote, OptionQuote.contract_id == OptionContract.id)
             .where(OptionContract.underlying_id == underlying_id, OptionQuote.ts == ts)
@@ -152,13 +180,18 @@ class QuoteRepository:
         result = await self.db.execute(select(sub.c.contract_id, sub.c.open_interest))
         return {cid: oi for cid, oi in result.all() if oi is not None}
 
-    async def series_for_contract(
-        self, contract_id: int, start: datetime, end: datetime
-    ) -> list[tuple]:
+    async def series_for_contract(self, contract_id: int, start: datetime, end: datetime) -> list[tuple]:
         """One contract's quote history — the per-contract time-series read."""
         result = await self.db.execute(
-            select(OptionQuote.ts, OptionQuote.mark, OptionQuote.bid, OptionQuote.ask,
-                   OptionQuote.iv, OptionQuote.spot, OptionQuote.volume)
+            select(
+                OptionQuote.ts,
+                OptionQuote.mark,
+                OptionQuote.bid,
+                OptionQuote.ask,
+                OptionQuote.iv,
+                OptionQuote.spot,
+                OptionQuote.volume,
+            )
             .where(
                 OptionQuote.contract_id == contract_id,
                 OptionQuote.ts >= start,
@@ -177,9 +210,7 @@ class QuoteRepository:
     # it is an aggregate query rather than a fetch-and-reduce in Python — 80
     # slots times a few thousand contracts is not a payload worth moving.
 
-    async def available_sessions(
-        self, underlying_id: int, lookback_days: int = 180
-    ) -> list[tuple[date, int]]:
+    async def available_sessions(self, underlying_id: int, lookback_days: int = 180) -> list[tuple[date, int]]:
         """Session dates that hold option quotes, with slot counts, newest first.
 
         The count travels with the date because it is the difference between a
@@ -237,9 +268,7 @@ class QuoteRepository:
         )
         return list(result.scalars().all())
 
-    async def session_profile(
-        self, underlying_id: int, session_date: date, expiration: date
-    ) -> list[tuple]:
+    async def session_profile(self, underlying_id: int, session_date: date, expiration: date) -> list[tuple]:
         """Per-contract quantiles over every slot captured in one session.
 
         Quantiles rather than min/max alone because the extremes of an intraday
@@ -283,8 +312,7 @@ class QuoteRepository:
                 OptionContract.expiration == expiration,
                 local_date == session_date,
             )
-            .group_by(OptionContract.id, OptionContract.symbol,
-                      OptionContract.strike, OptionContract.right)
+            .group_by(OptionContract.id, OptionContract.symbol, OptionContract.strike, OptionContract.right)
             .order_by(OptionContract.strike, OptionContract.right)
         )
         return list(result.all())
@@ -302,8 +330,7 @@ class QuoteRepository:
                 func.min(UnderlyingQuote.price).label("low"),
                 func.max(UnderlyingQuote.price).label("high"),
                 func.count().label("slots"),
-            )
-            .where(
+            ).where(
                 UnderlyingQuote.underlying_id == underlying_id,
                 local_date == session_date,
             )

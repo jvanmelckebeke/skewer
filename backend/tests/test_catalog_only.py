@@ -33,9 +33,7 @@ async def test_catalog_only_registers_contracts_but_stores_no_quotes(db):
     underlying = await UnderlyingRepository(db).create("NVDA", "NVIDIA", venue=Venue.OCC)
     chain = make_chain()
 
-    result = await persist_chain(
-        db, underlying.id, chain, now=OFF_SESSION, catalog_only=True
-    )
+    result = await persist_chain(db, underlying.id, chain, now=OFF_SESSION, catalog_only=True)
 
     assert result.new_contracts == len(chain.quotes)
     assert result.persisted == 0

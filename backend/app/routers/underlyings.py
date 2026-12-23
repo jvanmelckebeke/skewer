@@ -26,8 +26,11 @@ async def add_underlying(data: UnderlyingCreate, db: AsyncSession = Depends(get_
     first, then Eurex. Rejects with 422 only when no venue has a chain.
     """
     return await underlying_service.add_underlying(
-        db, data.symbol, data.group_id,
-        venue=data.venue, venue_product=data.venue_product,
+        db,
+        data.symbol,
+        data.group_id,
+        venue=data.venue,
+        venue_product=data.venue_product,
     )
 
 

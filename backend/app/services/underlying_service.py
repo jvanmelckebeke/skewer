@@ -36,8 +36,11 @@ _DETECT_ORDER = (Venue.OCC, Venue.EUREX)
 
 
 async def add_underlying(
-    db: AsyncSession, symbol: str, group_id: int | None = None,
-    venue: Venue | None = None, venue_product: str | None = None,
+    db: AsyncSession,
+    symbol: str,
+    group_id: int | None = None,
+    venue: Venue | None = None,
+    venue_product: str | None = None,
 ) -> Underlying:
     """Validate a ticker against a provider, then start tracking it.
 
@@ -96,10 +99,7 @@ async def add_underlying(
         # A venue that is simply unconfigured is a different problem from one
         # that has no chain, and saying so saves the user from hunting for a
         # ticker error that is really a missing key.
-        unconfigured = [
-            spec_for(v).label for v in candidates
-            if getattr(for_venue(v), "configured", True) is False
-        ]
+        unconfigured = [spec_for(v).label for v in candidates if getattr(for_venue(v), "configured", True) is False]
         detail = f"No option chain available for {symbol}. Tried: {tried}."
         if unconfigured:
             detail += (
@@ -115,8 +115,11 @@ async def add_underlying(
         raise HTTPException(422, detail)
 
     underlying = await repo.create(
-        symbol, name, currency=spec_for(resolved).currency,
-        venue=resolved, venue_product=venue_product,
+        symbol,
+        name,
+        currency=spec_for(resolved).currency,
+        venue=resolved,
+        venue_product=venue_product,
     )
 
     group_repo = GroupRepository(db)

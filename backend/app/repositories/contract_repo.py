@@ -25,16 +25,14 @@ UPSERT_CHUNK_ROWS = 1000
 
 def _chunked(rows: list[dict], size: int) -> Iterator[list[dict]]:
     for start in range(0, len(rows), size):
-        yield rows[start:start + size]
+        yield rows[start : start + size]
 
 
 class ContractRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def list_for_underlying(
-        self, underlying_id: int, live_on: date | None = None
-    ) -> list[ContractRef]:
+    async def list_for_underlying(self, underlying_id: int, live_on: date | None = None) -> list[ContractRef]:
         """Contract refs for an underlying, optionally only unexpired ones.
 
         Returns ``ContractRef`` rather than ORM rows for the same reason
@@ -55,9 +53,7 @@ class ContractRepository:
         ).where(OptionContract.underlying_id == underlying_id)
         if live_on is not None:
             stmt = stmt.where(OptionContract.expiration >= live_on)
-        result = await self.db.execute(
-            stmt.order_by(OptionContract.expiration, OptionContract.strike)
-        )
+        result = await self.db.execute(stmt.order_by(OptionContract.expiration, OptionContract.strike))
         # Built from the stored columns rather than by re-parsing the symbol.
         # That used to be `ContractRef.parse(occ)`, which only worked while
         # every symbol was an OCC one that encodes its own terms. A Eurex key
@@ -76,13 +72,10 @@ class ContractRepository:
                 currency=currency,
                 id=cid,
             )
-            for (cid, symbol, venue, expiration, strike, right,
-                 exercise_style, contract_size, currency) in result.all()
+            for (cid, symbol, venue, expiration, strike, right, exercise_style, contract_size, currency) in result.all()
         ]
 
-    async def upsert_many(
-        self, underlying_id: int, refs: list, seen_at: datetime
-    ) -> dict[str, int]:
+    async def upsert_many(self, underlying_id: int, refs: list, seen_at: datetime) -> dict[str, int]:
         """Insert new contracts, refresh ``last_seen_at`` on existing ones.
 
         Returns ``{symbol: contract_id}`` for every contract passed in —
@@ -205,15 +198,13 @@ class ContractRepository:
             .subquery()
         )
 
-        ambiguous = await self.db.execute(
-            select(func.count()).select_from(pairs).where(pairs.c.matches > 1)
-        )
+        ambiguous = await self.db.execute(select(func.count()).select_from(pairs).where(pairs.c.matches > 1))
         count = int(ambiguous.scalar_one())
         if count:
             logger.warning(
-                "%d adjusted contracts on underlying %d matched more than one "
-                "predecessor; leaving them unlinked",
-                count, underlying_id,
+                "%d adjusted contracts on underlying %d matched more than one predecessor; leaving them unlinked",
+                count,
+                underlying_id,
             )
 
         result = await self.db.execute(
@@ -229,7 +220,8 @@ class ContractRepository:
         if written:
             logger.info(
                 "Linked %d adjusted contracts to their predecessors on underlying %d",
-                written, underlying_id,
+                written,
+                underlying_id,
             )
         return written
 
@@ -238,19 +230,15 @@ class ContractRepository:
         bind-parameter ceiling for very large chains."""
         out: dict[str, int] = {}
         for start in range(0, len(symbols), UPSERT_CHUNK_ROWS):
-            batch = symbols[start:start + UPSERT_CHUNK_ROWS]
+            batch = symbols[start : start + UPSERT_CHUNK_ROWS]
             result = await self.db.execute(
-                select(OptionContract.symbol, OptionContract.id).where(
-                    OptionContract.symbol.in_(batch)
-                )
+                select(OptionContract.symbol, OptionContract.id).where(OptionContract.symbol.in_(batch))
             )
             out.update({sym: cid for sym, cid in result.all()})
         return out
 
     async def count_for(self, underlying_id: int, live_on: date | None = None) -> int:
-        stmt = select(func.count()).select_from(OptionContract).where(
-            OptionContract.underlying_id == underlying_id
-        )
+        stmt = select(func.count()).select_from(OptionContract).where(OptionContract.underlying_id == underlying_id)
         if live_on is not None:
             stmt = stmt.where(OptionContract.expiration >= live_on)
         return int((await self.db.execute(stmt)).scalar_one())
@@ -264,16 +252,17 @@ class ContractRepository:
         the conId of its adjusted replacement.
         """
         newest = await self.db.scalar(
-            select(func.max(OptionContract.last_seen_at)).where(
-                OptionContract.underlying_id == underlying_id
-            )
+            select(func.max(OptionContract.last_seen_at)).where(OptionContract.underlying_id == underlying_id)
         )
         if newest is None:
             return []
         result = await self.db.execute(
             select(
-                OptionContract.id, OptionContract.expiration, OptionContract.strike,
-                OptionContract.right, OptionContract.contract_size,
+                OptionContract.id,
+                OptionContract.expiration,
+                OptionContract.strike,
+                OptionContract.right,
+                OptionContract.contract_size,
             ).where(
                 OptionContract.underlying_id == underlying_id,
                 OptionContract.expiration >= live_on,
@@ -289,7 +278,7 @@ class ContractRepository:
         for start in range(0, len(ids), UPSERT_CHUNK_ROWS):
             result = await self.db.execute(
                 select(OptionContract.id, OptionContract.ibkr_con_id).where(
-                    OptionContract.id.in_(ids[start:start + UPSERT_CHUNK_ROWS])
+                    OptionContract.id.in_(ids[start : start + UPSERT_CHUNK_ROWS])
                 )
             )
             current.update(dict(result.all()))
@@ -320,9 +309,16 @@ class ContractRepository:
         return [
             Quotable(
                 ref=ContractRef(
-                    symbol=c.symbol, venue=c.venue, root=root, expiration=c.expiration,
-                    right=c.right, strike=float(c.strike), exercise_style=c.exercise_style,
-                    contract_size=c.contract_size, currency=c.currency, id=c.id,
+                    symbol=c.symbol,
+                    venue=c.venue,
+                    root=root,
+                    expiration=c.expiration,
+                    right=c.right,
+                    strike=float(c.strike),
+                    exercise_style=c.exercise_style,
+                    contract_size=c.contract_size,
+                    currency=c.currency,
+                    id=c.id,
                 ),
                 con_id=c.ibkr_con_id,
             )

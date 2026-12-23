@@ -49,9 +49,7 @@ DEFAULT_EXCHANGE = "DAMS"
 
 # code - C|P - YYYYMM - strike. The contract code is alphanumeric (plus the
 # occasional digit-suffixed adjusted class); the strike is a plain decimal.
-_ID_RE = re.compile(
-    r"^(?P<code>[A-Z0-9]{1,12})-(?P<right>[CP])-(?P<maturity>\d{6})-(?P<strike>\d+(?:\.\d+)?)$"
-)
+_ID_RE = re.compile(r"^(?P<code>[A-Z0-9]{1,12})-(?P<right>[CP])-(?P<maturity>\d{6})-(?P<strike>\d+(?:\.\d+)?)$")
 
 
 class EuronextParseError(ContractParseError):
@@ -59,7 +57,10 @@ class EuronextParseError(ContractParseError):
 
 
 def instrument_code(
-    code: str, right: Right, maturity: date | tuple[int, int], strike: float,
+    code: str,
+    right: Right,
+    maturity: date | tuple[int, int],
+    strike: float,
     strike_decimals: int = 2,
 ) -> str:
     """Build the ``code-TYPE-YYYYMM-STRIKE`` identifier the API expects.
@@ -95,7 +96,7 @@ def split_key(symbol: str) -> tuple[str, str]:
     """``(exchange, identifier)`` from a stored key."""
     if not is_euronext_key(symbol):
         raise EuronextParseError(f"Not a Euronext contract key: {symbol!r}")
-    body = symbol[len(PREFIX):]
+    body = symbol[len(PREFIX) :]
     exch, _, identifier = body.partition(":")
     if not identifier:
         raise EuronextParseError(f"Malformed Euronext key: {symbol!r}")
@@ -183,8 +184,7 @@ def check_strike(identifier: str, feed_strike: float | None, tolerance: float = 
     expected = parse_identifier(identifier)["strike"]
     if abs(float(feed_strike) - expected) > tolerance:
         raise EuronextParseError(
-            f"Feed strike {feed_strike!r} contradicts identifier {identifier!r} "
-            f"(expected {expected})"
+            f"Feed strike {feed_strike!r} contradicts identifier {identifier!r} (expected {expected})"
         )
 
 

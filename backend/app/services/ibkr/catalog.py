@@ -40,7 +40,9 @@ def _failed(symbol: str, product: str, error: str) -> LinkReport:
 
 
 async def link_contracts(
-    db: AsyncSession, gateway: IbkrGateway, today: date,
+    db: AsyncSession,
+    gateway: IbkrGateway,
+    today: date,
     venues: list[IbkrVenue] | None = None,
 ) -> list[LinkReport]:
     """Resolve each active underlying's conId on each venue, then match its contracts."""
@@ -74,7 +76,8 @@ async def link_contracts(
                     continue
                 await UnderlyingRepository(db).set_ibkr_con_id(uid, con_id)
             contracts = [
-                c for c in await gateway.option_contracts(con_id, exchange)
+                c
+                for c in await gateway.option_contracts(con_id, exchange)
                 if product_code(c.tradingClass, spec.adjusted_class_suffix) == product
             ]
             rows = await contract_repo.catalog_rows(uid, today)
@@ -85,8 +88,15 @@ async def link_contracts(
             await db.rollback()
             reports.append(_failed(symbol, product, str(exc)))
             continue
-        reports.append(LinkReport(
-            symbol, product, len(result.links), written,
-            result.unmatched_rows, result.ambiguous, result.unmatched_ibkr,
-        ))
+        reports.append(
+            LinkReport(
+                symbol,
+                product,
+                len(result.links),
+                written,
+                result.unmatched_rows,
+                result.ambiguous,
+                result.unmatched_ibkr,
+            )
+        )
     return reports

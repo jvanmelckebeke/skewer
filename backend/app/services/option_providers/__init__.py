@@ -28,8 +28,14 @@ from app.services.option_providers.ibkr import IbkrOptionProvider
 from app.services.option_providers.yahoo import YahooOptionProvider
 
 __all__ = [
-    "ChainUnavailable", "OptionProvider", "RawChain", "RawOptionQuote",
-    "init_option_provider", "get_option_provider", "for_venue", "all_providers",
+    "ChainUnavailable",
+    "OptionProvider",
+    "RawChain",
+    "RawOptionQuote",
+    "init_option_provider",
+    "get_option_provider",
+    "for_venue",
+    "all_providers",
     "intraday_for",
 ]
 
@@ -61,9 +67,7 @@ def init_option_provider() -> None:
 
     name = settings.option_provider
     if name not in _BY_NAME:
-        raise ValueError(
-            f"Unknown option provider: {name!r}. Available: {sorted(_BY_NAME)}"
-        )
+        raise ValueError(f"Unknown option provider: {name!r}. Available: {sorted(_BY_NAME)}")
 
     yahoo = YahooOptionProvider()
     _PROVIDERS = {
@@ -91,9 +95,7 @@ def init_option_provider() -> None:
 def for_venue(venue: Venue | str) -> OptionProvider:
     """The provider that speaks for ``venue``."""
     if not _PROVIDERS:
-        raise RuntimeError(
-            "Option providers not initialized — call init_option_provider() first"
-        )
+        raise RuntimeError("Option providers not initialized — call init_option_provider() first")
     key = venue if isinstance(venue, Venue) else Venue(venue)
     provider = _PROVIDERS.get(key)
     if provider is None:

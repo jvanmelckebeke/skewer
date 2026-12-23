@@ -73,8 +73,12 @@ async def test_polling_a_settlement_chain_twice_rewrites_one_cross_section(db):
 
     first = await persist_chain(db, underlying.id, chain, full=True, now=FETCHED_AT, settled=True)
     second = await persist_chain(
-        db, underlying.id, chain, full=True,
-        now=FETCHED_AT + timedelta(minutes=35), settled=True,
+        db,
+        underlying.id,
+        chain,
+        full=True,
+        now=FETCHED_AT + timedelta(minutes=35),
+        settled=True,
     )
 
     assert first.slot == second.slot
