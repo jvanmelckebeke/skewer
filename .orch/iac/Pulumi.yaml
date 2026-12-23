@@ -1,0 +1,6 @@
+name: jvanmelckebeke-skewer
+runtime:
+  name: nodejs
+  options:
+    typescript: true
+description: skewer and its TimescaleDB on wstation.

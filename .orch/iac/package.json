@@ -1,0 +1,17 @@
+{
+  "name": "jvanmelckebeke-skewer-iac",
+  "private": true,
+  "description": "The Pulumi program of jvanmelckebeke/skewer.",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@iac/components": "^0.19.2",
+    "@pulumi/pulumi": "^3.0.0",
+    "@pulumi/vault": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.7.2"
+  }
+}
