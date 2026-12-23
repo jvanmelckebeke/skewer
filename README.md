@@ -150,6 +150,7 @@ contract with no IV also has no greeks, rather than a zero that plots.
 docker compose up -d
 docker compose exec backend pytest
 docker compose exec backend ruff check app/
+docker compose exec backend ruff format --check .
 
 # Collection-path tests need PostgreSQL (dialect-specific upserts):
 SKEWER_TEST_DATABASE_URL=postgresql+asyncpg://skewer:skewer@db:5432/skewer_test pytest

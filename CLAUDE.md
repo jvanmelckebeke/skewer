@@ -63,6 +63,7 @@ gateway left on the desktop, the dev stack needs that network to exist before
 docker compose exec backend pytest
 docker compose exec backend pytest tests/test_pricing.py -k iv
 docker compose exec backend ruff check app/ tests/
+docker compose exec backend ruff format --check .
 
 # Collection-path tests need PostgreSQL (ON CONFLICT upserts; SQLite can't):
 SKEWER_TEST_DATABASE_URL=postgresql+asyncpg://skewer:skewer@db:5432/skewer_test pytest
