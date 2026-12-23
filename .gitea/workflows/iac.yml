@@ -1,0 +1,11 @@
+name: iac
+
+on:
+  pull_request_target:
+  push:
+    branches: [main]
+
+jobs:
+  iac:
+    uses: lab/ci/.gitea/workflows/iac.yml@v1
+    secrets: inherit

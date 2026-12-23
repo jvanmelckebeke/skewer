@@ -42,20 +42,26 @@ docker compose -f docker-compose.yaml -f docker-compose.dev.yml up frontend
 ## CI and production
 
 PRs live on Gitea, where `.gitea/workflows/required.yml` runs ruff, pytest on
-SQLite and again on a TimescaleDB service, pip-audit, and the frontend's lint
-and build. It tests only and never deploys. GitHub gets the push mirror, and
-`.github/workflows/ci.yaml` there still runs the same checks and does the image
-build. A push to `main` pushes `ghcr.io/jvanmelckebeke/skewer`, tagged `latest` and the
-short sha, built from the root `Dockerfile`: one image, with the SPA built into
-`static/` and served by FastAPI's fallback route in `main.py`, the way fibenchi
-does it. It applies `alembic upgrade head` on start.
+SQLite and again on a TimescaleDB service, pip-audit, the frontend's lint and
+build, a type check of `.orch/iac` and the landing file check. It tests only.
+GitHub gets the push mirror, and `.github/workflows/ci.yaml` there runs the
+backend and frontend checks.
 
-Production runs that image on wstation, at `https://skewer.wstation.jarivm.be`.
-Its compose is in the housekeeping repo, `machines/wstation/finance/skewer/`,
-next to fibenchi's, and so is the runbook for moving the data off the desktop.
-There it reaches ibkr-svc over an `ibkr` network of the same name. With no
-gateway left on the desktop, the dev stack needs that network to exist before
-`docker compose up` (`docker network create ibkr`) and runs without IBKR.
+A push to `main` on Gitea runs `.gitea/workflows/iac.yml`, which builds the root
+`Dockerfile` as `gitea.wstation.jarivm.be/lab/skewer` and applies `.orch/iac/`.
+The image is one container with the SPA built into `static/` and served by
+FastAPI's fallback route in `main.py`, the way fibenchi does it. It applies
+`alembic upgrade head` on start.
+
+Production is `skewer` and `skewer-db` on wstation, at
+`https://skewer.wstation.jarivm.be`, deployed by doco-cd from the branch
+`deploy/wstation`. The database keeps its data in
+`/mnt/disks/nvme0/static/skewer-postgres`, and its TimescaleDB pin is in
+`.orch/iac/images.yaml`: a newer image upgrades the extension on start, and a
+dump restores only into the same extension version. skewer reaches ibkr-svc
+over the network `ibkr-svc`, which ibkr-gateway's program makes. The dev stack
+here uses an external network `ibkr`, so it needs `docker network create ibkr`
+before `docker compose up` and runs without IBKR.
 
 ## Commands
 

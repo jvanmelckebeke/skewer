@@ -1,5 +1,4 @@
-# Tests only. The ghcr image build stays in .github/workflows/ci.yaml, which
-# the push mirror to GitHub triggers, so nothing here deploys or publishes.
+# Tests only. iac.yml builds the image and deploys, so nothing here does.
 on:
   pull_request:
 
@@ -52,3 +51,21 @@ jobs:
         uses: https://gitea.wstation.jarivm.be/lab/ci/node@main
         with:
           working-directory: frontend
+
+  iac:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+      - name: Type-check the iac program
+        uses: https://gitea.wstation.jarivm.be/lab/ci/node@main
+        with:
+          working-directory: .orch/iac
+
+  landing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+      - name: landing action checks .orch/landing/targets.yaml
+        uses: https://gitea.wstation.jarivm.be/lab/ci/landing@main
