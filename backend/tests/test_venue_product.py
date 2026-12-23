@@ -49,16 +49,12 @@ async def default_group(db):
 @pytest.fixture
 def eurex(monkeypatch):
     provider = FakeProvider("ISPA", "ARCELORMITTAL")
-    monkeypatch.setattr(
-        underlying_service, "for_venue", lambda venue: provider
-    )
+    monkeypatch.setattr(underlying_service, "for_venue", lambda venue: provider)
     return provider
 
 
 async def test_venue_product_reaches_the_validator(db, default_group, eurex):
-    row = await underlying_service.add_underlying(
-        db, "MT.AS", venue=Venue.EUREX, venue_product="ISPA"
-    )
+    row = await underlying_service.add_underlying(db, "MT.AS", venue=Venue.EUREX, venue_product="ISPA")
 
     assert row.symbol == "MT.AS"
     assert row.name == "ARCELORMITTAL"

@@ -31,7 +31,9 @@ async def get_underlying_or_404(db: AsyncSession, symbol: str):
 
 
 async def load_snapshot(
-    db: AsyncSession, symbol: str, at: datetime | None = None,
+    db: AsyncSession,
+    symbol: str,
+    at: datetime | None = None,
     expiration: date | None = None,
 ) -> tuple[ChainSnapshot, object, list[tuple], datetime]:
     """Build a :class:`ChainSnapshot` from the stored slot at (or before) ``at``.
@@ -46,7 +48,9 @@ async def load_snapshot(
 
 
 async def load_snapshot_for(
-    db: AsyncSession, underlying, at: datetime | None = None,
+    db: AsyncSession,
+    underlying,
+    at: datetime | None = None,
     expiration: date | None = None,
 ) -> tuple[ChainSnapshot, object, list[tuple], datetime]:
     """:func:`load_snapshot` for a row already in hand.
@@ -68,15 +72,41 @@ async def load_snapshot_for(
     oi_map = await repo.latest_open_interest(underlying.id)
 
     refs, bid, ask, mark, iv, volume, oi, spots = [], [], [], [], [], [], [], []
-    for (cid, sym, venue, expiration, strike, right, exercise_style,
-         contract_size, currency,
-         b, a, mark_v, _last, _lta, vol, spot, iv_v, _ivp, _st) in rows:
-        refs.append(ContractRef(
-            symbol=sym, venue=venue, root=sym.split(":")[-1],
-            expiration=expiration, right=right, strike=float(strike),
-            exercise_style=exercise_style, contract_size=int(contract_size),
-            currency=currency, id=cid,
-        ))
+    for (
+        cid,
+        sym,
+        venue,
+        expiration,
+        strike,
+        right,
+        exercise_style,
+        contract_size,
+        currency,
+        b,
+        a,
+        mark_v,
+        _last,
+        _lta,
+        vol,
+        spot,
+        iv_v,
+        _ivp,
+        _st,
+    ) in rows:
+        refs.append(
+            ContractRef(
+                symbol=sym,
+                venue=venue,
+                root=sym.split(":")[-1],
+                expiration=expiration,
+                right=right,
+                strike=float(strike),
+                exercise_style=exercise_style,
+                contract_size=int(contract_size),
+                currency=currency,
+                id=cid,
+            )
+        )
         bid.append(np.nan if b is None else float(b))
         ask.append(np.nan if a is None else float(a))
         mark.append(np.nan if mark_v is None else float(mark_v))
@@ -91,9 +121,15 @@ async def load_snapshot_for(
     spot_value = float(np.median(spots)) if spots else 0.0
 
     snap = enrich(
-        refs=refs, now=ts, spot=spot_value,
-        bid=np.array(bid), ask=np.array(ask), stored_mark=np.array(mark),
-        stored_iv=np.array(iv), volume=np.array(volume), open_interest=np.array(oi),
+        refs=refs,
+        now=ts,
+        spot=spot_value,
+        bid=np.array(bid),
+        ask=np.array(ask),
+        stored_mark=np.array(mark),
+        stored_iv=np.array(iv),
+        volume=np.array(volume),
+        open_interest=np.array(oi),
         dividend_yield=float(underlying.dividend_yield or 0.0),
     )
     # Rows and ts travel back with the snapshot so callers never re-query for
@@ -123,32 +159,62 @@ def to_contract_quotes(snap: ChainSnapshot, rows: list[tuple], on: date) -> list
 
     out = []
     for i, ref in enumerate(snap.refs):
-        (_cid, _sym, _venue, _exp, _strike, _right, _style, _size, _ccy,
-         b, a, mark, last, last_trade_at, vol, _spot, _iv, ivp, status) = rows[i]
-        out.append({
-            "symbol": ref.symbol,
-            "expiration": ref.expiration,
-            "strike": ref.strike,
-            "right": ref.right.value,
-            "dte": ref.dte(on),
-            "bid": _f(b), "ask": _f(a), "mark": _f(mark), "last": _f(last),
-            "last_trade_at": last_trade_at,
-            "volume": int(vol or 0),
-            "open_interest": None if not np.isfinite(snap.open_interest[i]) else int(snap.open_interest[i]),
-            "iv": _f(snap.iv[i]),
-            "iv_provider": _f(ivp),
-            "iv_status": status or "ok",
-            "delta": _f(snap.delta[i]), "gamma": _f(snap.gamma[i]),
-            "vega": _f(vega_pt[i]), "theta": _f(theta_day[i]), "rho": _f(snap.rho[i]),
-            "model_price": _f(snap.model_price[i]),
-            "moneyness": _f(moneyness[i]),
-        })
+        (
+            _cid,
+            _sym,
+            _venue,
+            _exp,
+            _strike,
+            _right,
+            _style,
+            _size,
+            _ccy,
+            b,
+            a,
+            mark,
+            last,
+            last_trade_at,
+            vol,
+            _spot,
+            _iv,
+            ivp,
+            status,
+        ) = rows[i]
+        out.append(
+            {
+                "symbol": ref.symbol,
+                "expiration": ref.expiration,
+                "strike": ref.strike,
+                "right": ref.right.value,
+                "dte": ref.dte(on),
+                "bid": _f(b),
+                "ask": _f(a),
+                "mark": _f(mark),
+                "last": _f(last),
+                "last_trade_at": last_trade_at,
+                "volume": int(vol or 0),
+                "open_interest": None if not np.isfinite(snap.open_interest[i]) else int(snap.open_interest[i]),
+                "iv": _f(snap.iv[i]),
+                "iv_provider": _f(ivp),
+                "iv_status": status or "ok",
+                "delta": _f(snap.delta[i]),
+                "gamma": _f(snap.gamma[i]),
+                "vega": _f(vega_pt[i]),
+                "theta": _f(theta_day[i]),
+                "rho": _f(snap.rho[i]),
+                "model_price": _f(snap.model_price[i]),
+                "moneyness": _f(moneyness[i]),
+            }
+        )
     return out
 
 
 async def chain_view(
-    db: AsyncSession, symbol: str, at: datetime | None = None,
-    expiration: date | None = None, with_metrics: bool = True,
+    db: AsyncSession,
+    symbol: str,
+    at: datetime | None = None,
+    expiration: date | None = None,
+    with_metrics: bool = True,
 ) -> dict:
     snap, underlying, rows, ts = await load_snapshot(db, symbol, at=at, expiration=expiration)
     contracts = to_contract_quotes(snap, rows, on=ts.date())
@@ -239,22 +305,25 @@ async def smile_view(db: AsyncSession, symbol: str, expiration: date, at: dateti
     if not data["iv"]:
         raise HTTPException(404, f"No priced contracts for {underlying.symbol} expiring {expiration}")
     return {
-        "symbol": underlying.symbol, "ts": snap.ts, "expiration": expiration,
-        "spot": _f(snap.spot), **data,
+        "symbol": underlying.symbol,
+        "ts": snap.ts,
+        "expiration": expiration,
+        "spot": _f(snap.spot),
+        **data,
     }
 
 
 async def term_view(db: AsyncSession, symbol: str, at: datetime | None = None) -> dict:
     snap, underlying, _rows, _ts = await load_snapshot(db, symbol, at=at)
     return {
-        "symbol": underlying.symbol, "ts": snap.ts, "spot": _f(snap.spot),
+        "symbol": underlying.symbol,
+        "ts": snap.ts,
+        "spot": _f(snap.spot),
         "points": term_structure(snap),
     }
 
 
-async def contract_series(
-    db: AsyncSession, symbol: str, days: int = 5
-) -> dict:
+async def contract_series(db: AsyncSession, symbol: str, days: int = 5) -> dict:
     """One contract's stored quote history.
 
     Looks the contract up by its stored symbol rather than by parsing it. The
@@ -298,8 +367,7 @@ async def contract_series(
         row = result.first()
     if row is None:
         raise HTTPException(404, f"Contract {key} is not tracked")
-    (cid, stored_symbol, expiration, strike, right,
-     version_nr, original_strike, supersedes_id) = row
+    (cid, stored_symbol, expiration, strike, right, version_nr, original_strike, supersedes_id) = row
 
     end = datetime.now(tz=timezone.utc)
     start = end - timedelta(days=days)
@@ -312,12 +380,10 @@ async def contract_series(
     # a market move.
     supersedes = await _symbol_of(db, supersedes_id)
     superseded_by = (
-        await db.execute(
-            select(OptionContract.symbol).where(
-                OptionContract.supersedes_contract_id == cid
-            )
-        )
-    ).scalars().first()
+        (await db.execute(select(OptionContract.symbol).where(OptionContract.supersedes_contract_id == cid)))
+        .scalars()
+        .first()
+    )
 
     return {
         "symbol": stored_symbol,
@@ -329,8 +395,15 @@ async def contract_series(
         "supersedes": supersedes,
         "superseded_by": superseded_by,
         "points": [
-            {"ts": ts, "mark": _f(mark), "bid": _f(b), "ask": _f(a),
-             "iv": _f(iv), "spot": _f(spot), "volume": int(vol or 0)}
+            {
+                "ts": ts,
+                "mark": _f(mark),
+                "bid": _f(b),
+                "ask": _f(a),
+                "iv": _f(iv),
+                "spot": _f(spot),
+                "volume": int(vol or 0),
+            }
             for ts, mark, b, a, iv, spot, vol in rows
         ],
     }
@@ -344,9 +417,7 @@ async def _symbol_of(db: AsyncSession, contract_id: int | None) -> str | None:
 
     if contract_id is None:
         return None
-    result = await db.execute(
-        select(OptionContract.symbol).where(OptionContract.id == contract_id)
-    )
+    result = await db.execute(select(OptionContract.symbol).where(OptionContract.id == contract_id))
     return result.scalars().first()
 
 
@@ -383,9 +454,7 @@ async def session_profile(
         sessions[0][0],
     )
     if on not in known:
-        raise HTTPException(
-            404, f"No stored session for {underlying.symbol} on {on.isoformat()}"
-        )
+        raise HTTPException(404, f"No stored session for {underlying.symbol} on {on.isoformat()}")
 
     # The expiration list has to come from the session, and the session has to
     # be resolved first, so the default expiry is resolved here rather than
@@ -423,9 +492,7 @@ async def session_profile(
         "slots": slots,
         "spot_low": _f(spot.low) if spot else None,
         "spot_high": _f(spot.high) if spot else None,
-        "available_sessions": [
-            {"session_date": day, "slots": count} for day, count in sessions
-        ],
+        "available_sessions": [{"session_date": day, "slots": count} for day, count in sessions],
         "available_expirations": expirations,
         "points": [
             {
@@ -434,13 +501,29 @@ async def session_profile(
                 "right": right.value if hasattr(right, "value") else str(right),
                 "samples": int(samples),
                 "priced": int(priced),
-                "iv_p25": _f(iv_p25), "iv_p50": _f(iv_p50), "iv_p75": _f(iv_p75),
-                "iv_min": _f(iv_min), "iv_max": _f(iv_max),
+                "iv_p25": _f(iv_p25),
+                "iv_p50": _f(iv_p50),
+                "iv_p75": _f(iv_p75),
+                "iv_min": _f(iv_min),
+                "iv_max": _f(iv_max),
                 "mark_p50": _f(mark_p50),
                 "spread_p50": _f(spread_p50),
                 "volume": int(volume or 0),
             }
-            for (occ, strike, right, samples, priced, iv_p25, iv_p50, iv_p75,
-                 iv_min, iv_max, mark_p50, spread_p50, volume) in rows
+            for (
+                occ,
+                strike,
+                right,
+                samples,
+                priced,
+                iv_p25,
+                iv_p50,
+                iv_p75,
+                iv_min,
+                iv_max,
+                mark_p50,
+                spread_p50,
+                volume,
+            ) in rows
         ],
     }

@@ -26,8 +26,12 @@ logger = logging.getLogger(__name__)
 
 
 async def resolve_underlying(
-    gateway: IbkrGateway, product: str, isin: str, currency: str | None,
-    exchange: str, adjusted_suffix: re.Pattern[str],
+    gateway: IbkrGateway,
+    product: str,
+    isin: str,
+    currency: str | None,
+    exchange: str,
+    adjusted_suffix: re.Pattern[str],
 ) -> int | None:
     """The conId whose option catalog on ``exchange`` lists ``product``, or None."""
     listings = await gateway.resolve_isin(isin)
@@ -41,8 +45,10 @@ async def resolve_underlying(
         if any(product_code(c.tradingClass, adjusted_suffix) == product for c in chain):
             return listing.conId
     logger.warning(
-        "No IBKR listing of %s has %s product %s in its option catalog (tried %s); "
-        "set underlyings.ibkr_con_id by hand",
-        isin, exchange, product, sorted(seen) or "none",
+        "No IBKR listing of %s has %s product %s in its option catalog (tried %s); set underlyings.ibkr_con_id by hand",
+        isin,
+        exchange,
+        product,
+        sorted(seen) or "none",
     )
     return None

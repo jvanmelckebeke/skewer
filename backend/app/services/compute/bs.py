@@ -57,8 +57,12 @@ class Greeks:
 
     def as_dict(self) -> dict[str, np.ndarray]:
         return {
-            "price": self.price, "delta": self.delta, "gamma": self.gamma,
-            "vega": self.vega, "theta": self.theta, "rho": self.rho,
+            "price": self.price,
+            "delta": self.delta,
+            "gamma": self.gamma,
+            "vega": self.vega,
+            "theta": self.theta,
+            "rho": self.rho,
         }
 
 
@@ -74,17 +78,20 @@ def _d1_d2(
 
 
 def price(
-    s: np.ndarray, k: np.ndarray, t: np.ndarray, sigma: np.ndarray,
-    r: float, q: np.ndarray, phi: np.ndarray,
+    s: np.ndarray,
+    k: np.ndarray,
+    t: np.ndarray,
+    sigma: np.ndarray,
+    r: float,
+    q: np.ndarray,
+    phi: np.ndarray,
 ) -> np.ndarray:
     """Black-Scholes-Merton value. ``phi`` is +1 call / -1 put.
 
     Expired or zero-vol contracts return intrinsic value, which is the correct
     limit rather than a special case bolted on.
     """
-    s, k, t, sigma, q, phi = np.broadcast_arrays(
-        *(np.asarray(x, dtype=float) for x in (s, k, t, sigma, q, phi))
-    )
+    s, k, t, sigma, q, phi = np.broadcast_arrays(*(np.asarray(x, dtype=float) for x in (s, k, t, sigma, q, phi)))
     intrinsic = np.maximum(phi * (s - k), 0.0)
     live = (t > MIN_T) & (sigma > MIN_SIGMA) & (s > 0) & (k > 0)
 
@@ -102,8 +109,13 @@ def price(
 
 
 def greeks(
-    s: np.ndarray, k: np.ndarray, t: np.ndarray, sigma: np.ndarray,
-    r: float, q: np.ndarray, phi: np.ndarray,
+    s: np.ndarray,
+    k: np.ndarray,
+    t: np.ndarray,
+    sigma: np.ndarray,
+    r: float,
+    q: np.ndarray,
+    phi: np.ndarray,
 ) -> Greeks:
     """All five greeks plus the model price, in one pass over the arrays.
 
@@ -111,9 +123,7 @@ def greeks(
     is one function rather than five: recomputing them per greek would quintuple
     the transcendental-function cost, which is the entire runtime here.
     """
-    s, k, t, sigma, q, phi = np.broadcast_arrays(
-        *(np.asarray(x, dtype=float) for x in (s, k, t, sigma, q, phi))
-    )
+    s, k, t, sigma, q, phi = np.broadcast_arrays(*(np.asarray(x, dtype=float) for x in (s, k, t, sigma, q, phi)))
     live = (t > MIN_T) & (sigma > MIN_SIGMA) & (s > 0) & (k > 0)
 
     zeros = np.zeros(s.shape, dtype=float)

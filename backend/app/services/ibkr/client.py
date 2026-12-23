@@ -37,9 +37,7 @@ class HttpIbkrGateway:
 
     async def resolve_isin(self, isin: str) -> list[ContractInfo]:
         """``POST /contracts/resolve`` by ISIN."""
-        data = await self._request(
-            "POST", "/contracts/resolve", json={"secIdType": "ISIN", "secId": isin}
-        )
+        data = await self._request("POST", "/contracts/resolve", json={"secIdType": "ISIN", "secId": isin})
         return [ContractInfo.model_validate(row) for row in data]
 
     async def option_contracts(
@@ -52,12 +50,11 @@ class HttpIbkrGateway:
         data = await self._request("GET", f"/options/{under_con_id}/contracts", params=params)
         return [ContractInfo.model_validate(row) for row in data]
 
-    async def submit_snapshots(
-        self, con_ids: list[int], underlying: int, priority: str = "bulk"
-    ) -> SnapshotJob:
+    async def submit_snapshots(self, con_ids: list[int], underlying: int, priority: str = "bulk") -> SnapshotJob:
         """``POST /snapshots``: queue one read per conId, plus the underlying."""
         data = await self._request(
-            "POST", "/snapshots",
+            "POST",
+            "/snapshots",
             json={"conIds": con_ids, "underlying": underlying, "priority": priority},
         )
         return SnapshotJob.model_validate(data)

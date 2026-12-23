@@ -57,9 +57,7 @@ def _calendar(spec: VenueSpec) -> Any | None:
 
             _calendars[name] = xcals.get_calendar(name)
         except Exception:
-            logger.warning(
-                "Calendar %s unavailable; falling back to weekday heuristics", name, exc_info=True
-            )
+            logger.warning("Calendar %s unavailable; falling back to weekday heuristics", name, exc_info=True)
             _calendars[name] = None
     return _calendars[name]
 

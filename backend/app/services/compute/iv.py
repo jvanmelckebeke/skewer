@@ -76,21 +76,21 @@ class IVStatus:
     IV is diagnosable instead of mysterious."""
 
     OK = "ok"
-    NO_QUOTE = "no_quote"          # no two-sided bid/ask to take a mid from
-    EXPIRED = "expired"            # no time value left to imply anything from
-    BELOW_INTRINSIC = "below_intr" # quote violates the lower no-arb bound
-    ABOVE_BOUND = "above_bound"    # quote violates the upper no-arb bound
-    NO_ROOT = "no_root"            # bracketed solve did not converge in range
-    NO_VEGA = "no_vega"            # price is insensitive to sigma; IV unidentifiable
-    FX_MISMATCH = "fx_mismatch"    # spot and strikes are in different currencies
+    NO_QUOTE = "no_quote"  # no two-sided bid/ask to take a mid from
+    EXPIRED = "expired"  # no time value left to imply anything from
+    BELOW_INTRINSIC = "below_intr"  # quote violates the lower no-arb bound
+    ABOVE_BOUND = "above_bound"  # quote violates the upper no-arb bound
+    NO_ROOT = "no_root"  # bracketed solve did not converge in range
+    NO_VEGA = "no_vega"  # price is insensitive to sigma; IV unidentifiable
+    FX_MISMATCH = "fx_mismatch"  # spot and strikes are in different currencies
 
 
 @dataclass(frozen=True, slots=True)
 class IVResult:
     """Solved vols aligned with the input arrays, plus a per-contract status."""
 
-    iv: np.ndarray       # float array, NaN where unsolved
-    status: np.ndarray   # object array of IVStatus values
+    iv: np.ndarray  # float array, NaN where unsolved
+    status: np.ndarray  # object array of IVStatus values
 
     @property
     def solved(self) -> np.ndarray:
@@ -124,9 +124,7 @@ def implied_vol(
     than a fabricated number. Inputs broadcast; all arrays come back aligned
     with the broadcast shape.
     """
-    mp, s, k, t, q, phi = np.broadcast_arrays(
-        *(np.asarray(x, dtype=float) for x in (market_price, s, k, t, q, phi))
-    )
+    mp, s, k, t, q, phi = np.broadcast_arrays(*(np.asarray(x, dtype=float) for x in (market_price, s, k, t, q, phi)))
     if american is None:
         is_am = np.zeros(mp.shape, dtype=bool)
     else:
@@ -141,6 +139,7 @@ def implied_vol(
         # whose early exercise is worthless, so this is not double work: it
         # subsets internally to the ones that need the full formula.
         return np.where(is_am, am.price(s, k, ts_for_price, sigma, r, q, phi), euro)
+
     shape = mp.shape
     iv = np.full(shape, np.nan, dtype=float)
     status = np.full(shape, IVStatus.OK, dtype=object)

@@ -112,9 +112,7 @@ async def test_a_block_is_not_reported_as_no_options(fake_ticker, provider):
 
 
 async def test_spot_comes_from_the_v7_quote_endpoint(fake_ticker, provider):
-    fake_ticker.responses = [
-        {"BMW.DE": {"regularMarketPrice": 55.72, "bid": 55.7, "ask": 55.74, "currency": "EUR"}}
-    ]
+    fake_ticker.responses = [{"BMW.DE": {"regularMarketPrice": 55.72, "bid": 55.7, "ask": 55.74, "currency": "EUR"}}]
 
     block = await provider.fetch_spot("BMW.DE")
 

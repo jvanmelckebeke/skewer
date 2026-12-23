@@ -59,11 +59,18 @@ class SyncResult:
 
 
 async def sync_underlying(
-    db: AsyncSession, underlying_id: int, symbol: str, dividend_yield: float = 0.0,
-    full: bool = False, now: datetime | None = None,
-    venue: Venue = Venue.OCC, venue_product: str | None = None,
-    imply_dividends: bool = True, catalog_only: bool = False,
-    ibkr_con_id: int | None = None, poll_started: datetime | None = None,
+    db: AsyncSession,
+    underlying_id: int,
+    symbol: str,
+    dividend_yield: float = 0.0,
+    full: bool = False,
+    now: datetime | None = None,
+    venue: Venue = Venue.OCC,
+    venue_product: str | None = None,
+    imply_dividends: bool = True,
+    catalog_only: bool = False,
+    ibkr_con_id: int | None = None,
+    poll_started: datetime | None = None,
 ) -> SyncResult:
     """Poll one underlying and persist the selected slice of its chain.
 
@@ -81,8 +88,16 @@ async def sync_underlying(
     intraday = None if (full or catalog_only) else intraday_for(venue)
     if intraday is not None and ibkr_con_id is not None:
         return await _sync_subset(
-            db, underlying_id, symbol, dividend_yield, venue, venue_product,
-            ibkr_con_id, intraday, poll_started or now, imply_dividends,
+            db,
+            underlying_id,
+            symbol,
+            dividend_yield,
+            venue,
+            venue_product,
+            ibkr_con_id,
+            intraday,
+            poll_started or now,
+            imply_dividends,
         )
     provider = for_venue(venue)
 
@@ -112,16 +127,29 @@ async def sync_underlying(
         full = True
 
     return await persist_chain(
-        db, underlying_id, chain, dividend_yield,
-        full=full, now=now, settled=not provider.intraday,
-        imply_dividends=imply_dividends, catalog_only=catalog_only,
+        db,
+        underlying_id,
+        chain,
+        dividend_yield,
+        full=full,
+        now=now,
+        settled=not provider.intraday,
+        imply_dividends=imply_dividends,
+        catalog_only=catalog_only,
     )
 
 
 async def _sync_subset(
-    db: AsyncSession, underlying_id: int, symbol: str, dividend_yield: float,
-    venue: Venue, venue_product: str | None, under_con_id: int,
-    provider: IbkrOptionProvider, started: datetime, imply_dividends: bool,
+    db: AsyncSession,
+    underlying_id: int,
+    symbol: str,
+    dividend_yield: float,
+    venue: Venue,
+    venue_product: str | None,
+    under_con_id: int,
+    provider: IbkrOptionProvider,
+    started: datetime,
+    imply_dividends: bool,
 ) -> SyncResult:
     """An intraday poll through a per-contract feed (IBKR).
 
@@ -139,10 +167,7 @@ async def _sync_subset(
         return SyncResult(symbol, 0, 0, 0, 0, 0, None, skipped_reason="no_ibkr_exchange")
     _exchange, root = mapped
     candidates = await ContractRepository(db).quotable(underlying_id, root, today)
-    due = [
-        c for c in candidates
-        if should_persist(c.ref.dte(today), slot, base, stagger=c.ref.expiration)
-    ]
+    due = [c for c in candidates if should_persist(c.ref.dte(today), slot, base, stagger=c.ref.expiration)]
     if not due:
         return SyncResult(symbol, 0, 0, 0, 0, 0, slot)
 
@@ -155,16 +180,30 @@ async def _sync_subset(
         return SyncResult(symbol, len(due), 0, 0, 0, 0, None, skipped_reason="empty_chain")
 
     return await persist_chain(
-        db, underlying_id, chain, dividend_yield, full=False, now=slot,
-        imply_dividends=imply_dividends, register=False, staggered=True,
+        db,
+        underlying_id,
+        chain,
+        dividend_yield,
+        full=False,
+        now=slot,
+        imply_dividends=imply_dividends,
+        register=False,
+        staggered=True,
     )
 
 
 async def persist_chain(
-    db: AsyncSession, underlying_id: int, chain: RawChain,
-    dividend_yield: float = 0.0, full: bool = False, now: datetime | None = None,
-    settled: bool = False, imply_dividends: bool = True,
-    catalog_only: bool = False, register: bool = True, staggered: bool = False,
+    db: AsyncSession,
+    underlying_id: int,
+    chain: RawChain,
+    dividend_yield: float = 0.0,
+    full: bool = False,
+    now: datetime | None = None,
+    settled: bool = False,
+    imply_dividends: bool = True,
+    catalog_only: bool = False,
+    register: bool = True,
+    staggered: bool = False,
 ) -> SyncResult:
     """Persist an already-fetched chain. Split out so it is testable without
     touching the network — the fetch is the only impure part above.
@@ -218,9 +257,12 @@ async def persist_chain(
         selected = [q for q in chain.quotes if q.ref.expiration >= today]
     else:
         selected = [
-            q for q in chain.quotes
+            q
+            for q in chain.quotes
             if should_persist(
-                q.ref.dte(today), slot, settings.base_poll_minutes,
+                q.ref.dte(today),
+                slot,
+                settings.base_poll_minutes,
                 stagger=q.ref.expiration if staggered else None,
             )
         ]
@@ -245,7 +287,9 @@ async def persist_chain(
         iv_status = np.full(len(selected), IVStatus.FX_MISMATCH, dtype=object)
         logger.warning(
             "%s: options settle in %s but the spot is quoted in %s; storing quotes unpriced",
-            chain.symbol, chain.currency, chain.spot_currency,
+            chain.symbol,
+            chain.currency,
+            chain.spot_currency,
         )
     elif spot is None or spot <= 0:
         # No spot means no pricing basis at all. The quotes are still worth
@@ -269,9 +313,7 @@ async def persist_chain(
         # price is a strict lower bound on an American one, so solving with
         # the wrong model biases every volatility it produces. Eurex publishes
         # the style per contract and lists both on the same underlying.
-        american = np.array(
-            [q.ref.exercise_style is ExerciseStyle.AMERICAN for q in selected], dtype=bool
-        )
+        american = np.array([q.ref.exercise_style is ExerciseStyle.AMERICAN for q in selected], dtype=bool)
 
         # The yield is measured off the *whole* fetched chain, not off
         # `selected`. Cadence selection is by tenor bucket, so an intraday
@@ -292,7 +334,13 @@ async def persist_chain(
         q_used = yield_per_contract(by_expiry, tenor, dividend_yield)
 
         res = implied_vol(
-            mark, spot, strike, tenor, settings.risk_free_rate, q_used, phi,
+            mark,
+            spot,
+            strike,
+            tenor,
+            settings.risk_free_rate,
+            q_used,
+            phi,
             american=american,
         )
         iv, iv_status = res.iv, res.status
@@ -316,38 +364,55 @@ async def persist_chain(
         cid = ids.get(q.ref.symbol)
         if cid is None:
             continue
-        rows.append({
-            "contract_id": cid, "ts": slot,
-            "bid": q.bid, "ask": q.ask, "mark": _f(mark[i]),
-            "last": q.last, "last_trade_at": q.last_trade_at,
-            "volume": q.volume, "spot": spot,
-            "iv": _f(iv[i]), "iv_provider": q.iv_provider,
-            "iv_status": str(iv_status[i]),
-        })
+        rows.append(
+            {
+                "contract_id": cid,
+                "ts": slot,
+                "bid": q.bid,
+                "ask": q.ask,
+                "mark": _f(mark[i]),
+                "last": q.last,
+                "last_trade_at": q.last_trade_at,
+                "volume": q.volume,
+                "spot": spot,
+                "iv": _f(iv[i]),
+                "iv_provider": q.iv_provider,
+                "iv_status": str(iv_status[i]),
+            }
+        )
 
     persisted = await quote_repo.upsert_quotes(rows)
 
     # 4. The underlying's own spot tick, on the same grid.
     if spot is not None and spot > 0:
-        await quote_repo.upsert_underlying_quote({
-            "underlying_id": underlying_id, "ts": slot, "price": spot,
-            "bid": chain.bid, "ask": chain.ask,
-            "previous_close": chain.previous_close, "market_state": chain.market_state,
-        })
+        await quote_repo.upsert_underlying_quote(
+            {
+                "underlying_id": underlying_id,
+                "ts": slot,
+                "price": spot,
+                "bid": chain.bid,
+                "ask": chain.ask,
+                "previous_close": chain.previous_close,
+                "market_state": chain.market_state,
+            }
+        )
 
     # 5. Open interest, only on the EOD pass — it changes once a day, so
     #    writing it per tick would store the same integer ~78 times a session.
     daily_rows = 0
     if full:
         session_date = chain.session_date or today
-        daily_rows = await _write_daily(
-            quote_repo, selected, ids, mark, iv, spot, session_date, now
-        )
+        daily_rows = await _write_daily(quote_repo, selected, ids, mark, iv, spot, session_date, now)
 
     solved = int(np.isfinite(iv).sum())
     return SyncResult(
-        symbol=chain.symbol, fetched=len(chain.quotes), persisted=persisted,
-        new_contracts=after - before, iv_solved=solved, daily_rows=daily_rows, slot=slot,
+        symbol=chain.symbol,
+        fetched=len(chain.quotes),
+        persisted=persisted,
+        new_contracts=after - before,
+        iv_solved=solved,
+        daily_rows=daily_rows,
+        slot=slot,
     )
 
 
@@ -383,9 +448,7 @@ def _marks(quotes: list) -> np.ndarray:
     """
     bid = np.array([q.bid if q.bid is not None else np.nan for q in quotes])
     ask = np.array([q.ask if q.ask is not None else np.nan for q in quotes])
-    settlement = np.array(
-        [q.settlement if q.settlement is not None else np.nan for q in quotes]
-    )
+    settlement = np.array([q.settlement if q.settlement is not None else np.nan for q in quotes])
     mark = mid_price(bid, ask)
     return np.where(np.isfinite(mark), mark, settlement)
 
@@ -424,11 +487,17 @@ def _slot_for(chain: RawChain, now: datetime, settled: bool) -> datetime:
 
 
 async def _write_daily(
-    quote_repo: QuoteRepository, selected: list, ids: dict[str, int],
-    mark: np.ndarray, iv: np.ndarray, spot: float | None,
-    session_date: date, now: datetime,
+    quote_repo: QuoteRepository,
+    selected: list,
+    ids: dict[str, int],
+    mark: np.ndarray,
+    iv: np.ndarray,
+    spot: float | None,
+    session_date: date,
+    now: datetime,
 ) -> int:
     """Write the settled per-session row for each contract."""
+
     def _f(value):
         return None if value is None or not np.isfinite(value) else float(value)
 
@@ -437,14 +506,22 @@ async def _write_daily(
         cid = ids.get(q.ref.symbol)
         if cid is None:
             continue
-        rows.append({
-            "contract_id": cid, "session_date": session_date,
-            "open_interest": q.open_interest, "volume": q.volume,
-            "close_bid": q.bid, "close_ask": q.ask, "close_mark": _f(mark[i]),
-            "close_last": q.last, "close_spot": spot,
-            "close_iv": _f(iv[i]), "close_iv_provider": q.iv_provider,
-            "captured_at": now,
-        })
+        rows.append(
+            {
+                "contract_id": cid,
+                "session_date": session_date,
+                "open_interest": q.open_interest,
+                "volume": q.volume,
+                "close_bid": q.bid,
+                "close_ask": q.ask,
+                "close_mark": _f(mark[i]),
+                "close_last": q.last,
+                "close_spot": spot,
+                "close_iv": _f(iv[i]),
+                "close_iv_provider": q.iv_provider,
+                "captured_at": now,
+            }
+        )
     return await quote_repo.upsert_daily(rows)
 
 
@@ -463,8 +540,11 @@ def _venue_due(venue: Venue | str, full: bool, now: datetime) -> bool:
 
 
 async def sync_all(
-    db: AsyncSession, full: bool = False, now: datetime | None = None,
-    catalog_only: bool = False, only_due: bool = False,
+    db: AsyncSession,
+    full: bool = False,
+    now: datetime | None = None,
+    catalog_only: bool = False,
+    only_due: bool = False,
 ) -> list[SyncResult]:
     """Poll every active underlying.
 
@@ -490,8 +570,15 @@ async def sync_all(
     # Snapshot the scalars while the rows are live: the loop below commits and
     # may roll back, and either expires every ORM instance in the session.
     targets = [
-        (u.id, u.symbol, float(u.dividend_yield or 0.0), u.venue, u.venue_product,
-         bool(u.dividend_yield_is_manual), u.ibkr_con_id)
+        (
+            u.id,
+            u.symbol,
+            float(u.dividend_yield or 0.0),
+            u.venue,
+            u.venue_product,
+            bool(u.dividend_yield_is_manual),
+            u.ibkr_con_id,
+        )
         for u in underlyings
     ]
     if only_due and not catalog_only:
@@ -502,10 +589,18 @@ async def sync_all(
     for uid, symbol, div, venue, venue_product, manual_div, ibkr_con_id in targets:
         try:
             result = await sync_underlying(
-                db, uid, symbol, div, full=full, now=now,
-                venue=venue, venue_product=venue_product,
-                imply_dividends=not manual_div, catalog_only=catalog_only,
-                ibkr_con_id=ibkr_con_id, poll_started=polled_at,
+                db,
+                uid,
+                symbol,
+                div,
+                full=full,
+                now=now,
+                venue=venue,
+                venue_product=venue_product,
+                imply_dividends=not manual_div,
+                catalog_only=catalog_only,
+                ibkr_con_id=ibkr_con_id,
+                poll_started=polled_at,
             )
         except Exception:
             logger.warning("Chain sync failed for %s; skipping", symbol, exc_info=True)

@@ -182,7 +182,8 @@ class YahooOptionProvider(OptionProvider):
                 if attempt < retries:
                     logger.warning(
                         "Yahoo crumb rejected, retry %d/%d with a fresh session",
-                        attempt + 1, retries,
+                        attempt + 1,
+                        retries,
                     )
                     continue
                 self._throttle.record_invalid_crumb()
@@ -405,7 +406,9 @@ class YahooOptionProvider(OptionProvider):
         ):
             logger.warning(
                 "Metadata contradicts OCC symbol for %s (provider strike=%r expiry=%r)",
-                occ, strike, exp_dt,
+                occ,
+                strike,
+                exp_dt,
             )
             return None
 
@@ -429,9 +432,7 @@ class YahooOptionProvider(OptionProvider):
             volume=_int(row.get("volume")),
             open_interest=None if oi is None else _int(oi),
             iv_provider=iv,
-            contract_size=_CONTRACT_SIZES.get(
-                str(row.get("contractSize") or "REGULAR").upper(), 100
-            ),
+            contract_size=_CONTRACT_SIZES.get(str(row.get("contractSize") or "REGULAR").upper(), 100),
             currency=row.get("currency") or "USD",
         )
 

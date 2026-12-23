@@ -81,7 +81,11 @@ def _eod_trigger() -> CronTrigger | None:
         )
         return None
     return CronTrigger(
-        minute=parts[0], hour=parts[1], day=parts[2], month=parts[3], day_of_week=parts[4],
+        minute=parts[0],
+        hour=parts[1],
+        day=parts[2],
+        month=parts[3],
+        day_of_week=parts[4],
         timezone=timezone.utc,
     )
 
@@ -173,6 +177,11 @@ async def link_ibkr_contracts() -> None:
             logger.info(
                 "IBKR catalog %s (%s): %d linked (%d changed), %d rows unmatched, "
                 "%d ambiguous, %d IBKR contracts not in the venue catalog",
-                r.symbol, r.product, r.linked, r.written, r.unmatched_rows,
-                r.ambiguous, r.unmatched_ibkr,
+                r.symbol,
+                r.product,
+                r.linked,
+                r.written,
+                r.unmatched_rows,
+                r.ambiguous,
+                r.unmatched_ibkr,
             )

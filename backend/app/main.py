@@ -44,7 +44,9 @@ async def lifespan(app: FastAPI):
     scheduler.start()
     logger.info(
         "Scheduler started with %d background jobs (base poll: %dmin, EOD cron: %s)",
-        len(scheduler.get_jobs()), settings.base_poll_minutes, settings.eod_snapshot_cron,
+        len(scheduler.get_jobs()),
+        settings.base_poll_minutes,
+        settings.eod_snapshot_cron,
     )
 
     yield

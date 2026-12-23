@@ -150,9 +150,7 @@ class OptionProvider(ABC):
             except ChainUnavailable:
                 continue
             except Exception:
-                logger.warning(
-                    "%s chain fetch failed for %s", self.venue.value, symbol, exc_info=True
-                )
+                logger.warning("%s chain fetch failed for %s", self.venue.value, symbol, exc_info=True)
                 continue
             out[chain.symbol] = chain
         return out

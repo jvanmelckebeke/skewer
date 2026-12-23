@@ -29,7 +29,8 @@ class Underlying(Base):
     # so "which provider" is a property of the underlying, not of the process.
     venue: Mapped[Venue] = mapped_column(
         Enum(Venue, name="option_venue", values_callable=lambda e: [m.value for m in e]),
-        default=Venue.OCC, server_default=Venue.OCC.value,
+        default=Venue.OCC,
+        server_default=Venue.OCC.value,
     )
 
     # The venue's own code for this underlying's option product, when it
@@ -49,12 +50,8 @@ class Underlying(Base):
     # the whole point is a delta-based view of the chain. Defaults to 0 and is
     # refreshed from the provider, but a user override sticks (see
     # ``dividend_yield_is_manual``).
-    dividend_yield: Mapped[float] = mapped_column(
-        Numeric(8, 6, asdecimal=False), default=0.0, server_default="0"
-    )
-    dividend_yield_is_manual: Mapped[bool] = mapped_column(
-        Boolean, default=False, server_default="false"
-    )
+    dividend_yield: Mapped[float] = mapped_column(Numeric(8, 6, asdecimal=False), default=0.0, server_default="0")
+    dividend_yield_is_manual: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
 
     # Whether chain collection is currently running for this underlying.
     # Pausing is not deleting: history is kept, polling simply stops.
@@ -68,9 +65,7 @@ class Underlying(Base):
 
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    contracts: Mapped[list["OptionContract"]] = relationship(
-        back_populates="underlying", cascade="all, delete-orphan"
-    )
+    contracts: Mapped[list["OptionContract"]] = relationship(back_populates="underlying", cascade="all, delete-orphan")
 
 
 from app.models.contract import OptionContract  # noqa: E402, F401

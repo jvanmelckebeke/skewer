@@ -37,9 +37,7 @@ async def _persist_slots(db, underlying_id, count=4, spots=None):
     for i in range(count):
         spot = spots[i] if spots else 100.0
         chain = make_chain(symbol="TEST", today=TODAY, spot=spot)
-        await persist_chain(
-            db, underlying_id, chain, full=True, now=FIRST_SLOT + timedelta(minutes=5 * i)
-        )
+        await persist_chain(db, underlying_id, chain, full=True, now=FIRST_SLOT + timedelta(minutes=5 * i))
 
 
 async def test_profile_reports_one_row_per_contract_with_quantiles(db):

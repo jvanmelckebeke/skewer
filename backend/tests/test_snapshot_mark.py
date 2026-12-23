@@ -42,8 +42,12 @@ def test_a_stored_mark_survives_a_chain_with_no_order_book():
     stored = np.arange(1.0, len(chain.quotes) + 1.0)
 
     snap = enrich(
-        refs=[q.ref for q in chain.quotes], now=NOW, spot=chain.spot,
-        bid=bid, ask=ask, stored_mark=stored,
+        refs=[q.ref for q in chain.quotes],
+        now=NOW,
+        spot=chain.spot,
+        bid=bid,
+        ask=ask,
+        stored_mark=stored,
     )
 
     assert np.array_equal(snap.mark, stored)
@@ -54,8 +58,7 @@ def test_without_a_stored_column_the_mark_is_still_the_mid():
     chain = make_chain()
     bid, ask = _columns(chain, quoted=True)
 
-    snap = enrich(refs=[q.ref for q in chain.quotes], now=NOW, spot=chain.spot,
-                  bid=bid, ask=ask)
+    snap = enrich(refs=[q.ref for q in chain.quotes], now=NOW, spot=chain.spot, bid=bid, ask=ask)
 
     assert np.allclose(snap.mark, (bid + ask) / 2)
 
@@ -67,8 +70,7 @@ def test_a_missing_stored_mark_falls_back_to_the_mid():
     stored = np.full(len(chain.quotes), np.nan)
     stored[0] = 42.0
 
-    snap = enrich(refs=[q.ref for q in chain.quotes], now=NOW, spot=chain.spot,
-                  bid=bid, ask=ask, stored_mark=stored)
+    snap = enrich(refs=[q.ref for q in chain.quotes], now=NOW, spot=chain.spot, bid=bid, ask=ask, stored_mark=stored)
 
     assert snap.mark[0] == 42.0
     assert np.allclose(snap.mark[1:], ((bid + ask) / 2)[1:])
@@ -92,17 +94,14 @@ async def test_a_settled_european_chain_reads_back_with_marks(db):
     # A Eurex chain: no book at all, a settlement price on every contract.
     chain = make_chain(today=SESSION)
     chain = replace(
-        chain, venue=Venue.EUREX, session_date=SESSION,
-        quotes=[
-            replace(q, bid=None, ask=None, last=None, settlement=(q.bid + q.ask) / 2)
-            for q in chain.quotes
-        ],
+        chain,
+        venue=Venue.EUREX,
+        session_date=SESSION,
+        quotes=[replace(q, bid=None, ask=None, last=None, settlement=(q.bid + q.ask) / 2) for q in chain.quotes],
     )
 
     close = datetime.combine(SESSION, time(17, 30), tzinfo=BERLIN)
-    result = await persist_chain(
-        db, underlying.id, chain, full=True, now=close, settled=True
-    )
+    result = await persist_chain(db, underlying.id, chain, full=True, now=close, settled=True)
     assert result.persisted == len(chain.quotes)
 
     snap, _, _, _ = await load_snapshot_for(db, underlying)

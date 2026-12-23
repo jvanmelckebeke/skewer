@@ -75,6 +75,7 @@ PHIA_CALL = {
 
 # --------------------------------------------------------------- identity
 
+
 def test_identifier_round_trips():
     identifier = euronext.instrument_code("PHIA", Right.CALL, (2026, 12), 34.0)
     assert identifier == "PHIA-C-202612-34.00"
@@ -87,9 +88,7 @@ def test_identifier_round_trips():
 
 def test_index_style_integer_strikes():
     """A four-figure index strike is normally quoted without decimals."""
-    assert euronext.instrument_code(
-        "AEX", Right.PUT, (2027, 3), 900.0, strike_decimals=0
-    ) == "AEX-P-202703-900"
+    assert euronext.instrument_code("AEX", Right.PUT, (2027, 3), 900.0, strike_decimals=0) == "AEX-P-202703-900"
 
 
 def test_key_carries_the_exchange():
@@ -111,8 +110,11 @@ def test_three_venue_namespaces_cannot_collide():
 
     occ = ContractRef.parse("NVDA260821C00002500").symbol
     eux = eurex.contract_ref(
-        isin="DE000F2P1J24", product="BMW", expiration=date(2028, 6, 16),
-        right=Right.CALL, strike=36.0,
+        isin="DE000F2P1J24",
+        product="BMW",
+        expiration=date(2028, 6, 16),
+        right=Right.CALL,
+        strike=36.0,
     ).symbol
     xnt = euronext.key_for("PHIA-C-202612-34.00", "DAMS")
     assert len({occ, eux, xnt}) == 3
@@ -123,8 +125,7 @@ def test_three_venue_namespaces_cannot_collide():
 
 @pytest.mark.parametrize(
     "bad",
-    ["PHIA-X-202612-34.00", "PHIA-C-2026-34.00", "PHIA-C-202613-34.00",
-     "PHIA-C-202612", "-C-202612-34.00"],
+    ["PHIA-X-202612-34.00", "PHIA-C-2026-34.00", "PHIA-C-202613-34.00", "PHIA-C-202612", "-C-202612-34.00"],
 )
 def test_malformed_identifiers_are_rejected(bad):
     with pytest.raises(euronext.EuronextParseError):
@@ -138,12 +139,8 @@ def test_expiration_must_agree_with_the_identifier_month():
     this is, which is a fault rather than something to reconcile.
     """
     with pytest.raises(euronext.EuronextParseError):
-        euronext.contract_ref(
-            identifier="PHIA-C-202612-34.00", expiration=date(2027, 1, 15)
-        )
-    ref = euronext.contract_ref(
-        identifier="PHIA-C-202612-34.00", expiration=date(2026, 12, 18)
-    )
+        euronext.contract_ref(identifier="PHIA-C-202612-34.00", expiration=date(2027, 1, 15))
+    ref = euronext.contract_ref(identifier="PHIA-C-202612-34.00", expiration=date(2026, 12, 18))
     # The day is not derivable from the identifier, so it must come from the
     # feed rather than being guessed at the third Friday.
     assert ref.expiration == date(2026, 12, 18)
@@ -160,9 +157,7 @@ def test_exercise_style_comes_from_the_cfi_code():
 
 
 def test_venue_expiry_instant():
-    ref = euronext.contract_ref(
-        identifier="PHIA-C-202612-34.00", expiration=date(2026, 12, 18)
-    )
+    ref = euronext.contract_ref(identifier="PHIA-C-202612-34.00", expiration=date(2026, 12, 18))
     assert ref.venue is Venue.EURONEXT
     assert ref.expires_at().hour == 17
     assert ref.expires_at().minute == 30
@@ -171,10 +166,9 @@ def test_venue_expiry_instant():
 
 # ------------------------------------------------------------ feed mapping
 
+
 def test_response_maps_to_a_quote_with_denominators_applied():
-    quote = EuronextOptionProvider()._to_quote(
-        PHIA_CALL, "PHIA-C-202612-34.00", "DAMS"
-    )
+    quote = EuronextOptionProvider()._to_quote(PHIA_CALL, "PHIA-C-202612-34.00", "DAMS")
     assert quote is not None
     assert quote.ref.symbol == "XNT:DAMS:PHIA-C-202612-34.00"
     assert quote.ref.strike == 34.0
@@ -193,17 +187,13 @@ def test_response_maps_to_a_quote_with_denominators_applied():
 
 def test_unlike_eurex_there_is_a_real_book():
     """So the mark is a genuine mid, not a settlement fallback."""
-    quote = EuronextOptionProvider()._to_quote(
-        PHIA_CALL, "PHIA-C-202612-34.00", "DAMS"
-    )
+    quote = EuronextOptionProvider()._to_quote(PHIA_CALL, "PHIA-C-202612-34.00", "DAMS")
     assert quote.bid is not None and quote.ask is not None
     assert quote.ask > quote.bid
 
 
 def test_timestamps_are_localised_to_the_venue_not_utc():
-    quote = EuronextOptionProvider()._to_quote(
-        PHIA_CALL, "PHIA-C-202612-34.00", "DAMS"
-    )
+    quote = EuronextOptionProvider()._to_quote(PHIA_CALL, "PHIA-C-202612-34.00", "DAMS")
     stamp = quote.last_trade_at
     assert stamp is not None
     assert stamp.hour == 12 and stamp.minute == 16
@@ -228,17 +218,13 @@ def test_denominator_mismatch_is_rejected():
             ],
         },
     }
-    assert EuronextOptionProvider()._to_quote(
-        broken, "PHIA-C-202612-34.00", "DAMS"
-    ) is None
+    assert EuronextOptionProvider()._to_quote(broken, "PHIA-C-202612-34.00", "DAMS") is None
 
 
 def test_missing_expiry_drops_the_contract():
     """No exchEndDt means no tenor, and no tenor means nothing is priceable."""
     broken = {**PHIA_CALL, "instr": {**PHIA_CALL["instr"], "exchEndDt": None}}
-    assert EuronextOptionProvider()._to_quote(
-        broken, "PHIA-C-202612-34.00", "DAMS"
-    ) is None
+    assert EuronextOptionProvider()._to_quote(broken, "PHIA-C-202612-34.00", "DAMS") is None
 
 
 def test_open_interest_falls_back_to_the_previous_session():
@@ -247,17 +233,15 @@ def test_open_interest_falls_back_to_the_previous_session():
         **PHIA_CALL,
         "instr": {
             **PHIA_CALL["instr"],
-            "currInstrSess": {k: v for k, v in PHIA_CALL["instr"]["currInstrSess"].items()
-                              if k != "openInt"},
+            "currInstrSess": {k: v for k, v in PHIA_CALL["instr"]["currInstrSess"].items() if k != "openInt"},
         },
     }
-    quote = EuronextOptionProvider()._to_quote(
-        no_current, "PHIA-C-202612-34.00", "DAMS"
-    )
+    quote = EuronextOptionProvider()._to_quote(no_current, "PHIA-C-202612-34.00", "DAMS")
     assert quote.open_interest == 2368
 
 
 # ------------------------------------------------------------------- grid
+
 
 def test_product_resolution_and_exchange_override():
     p = EuronextOptionProvider
@@ -289,6 +273,7 @@ def test_maturities_roll_across_the_year_boundary():
 
 
 # ------------------------------------------------------------------- auth
+
 
 @pytest.mark.asyncio
 async def test_missing_auth_key_refuses_rather_than_401ing():

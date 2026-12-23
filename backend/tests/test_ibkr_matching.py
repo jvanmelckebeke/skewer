@@ -19,8 +19,12 @@ DEC = date(2026, 12, 18)
 
 def ib(con_id, cls, expiry, strike, right, multiplier="100"):
     return ContractInfo(
-        conId=con_id, tradingClass=cls, lastTradeDateOrContractMonth=expiry.strftime("%Y%m%d"),
-        strike=strike, right=right, multiplier=multiplier,
+        conId=con_id,
+        tradingClass=cls,
+        lastTradeDateOrContractMonth=expiry.strftime("%Y%m%d"),
+        strike=strike,
+        right=right,
+        multiplier=multiplier,
     )
 
 

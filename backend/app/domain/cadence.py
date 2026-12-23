@@ -93,9 +93,7 @@ def floor_to_slot(ts: datetime, base_minutes: int) -> datetime:
     return datetime.fromtimestamp((epoch // step) * step, tz=ts.tzinfo)
 
 
-def should_persist(
-    dte: int, ts: datetime, base_minutes: int, stagger: date | None = None
-) -> bool:
+def should_persist(dte: int, ts: datetime, base_minutes: int, stagger: date | None = None) -> bool:
     """Whether a contract with ``dte`` days to expiry is stored on this tick.
 
     ``dte`` below zero (expired) and the LEAPS bucket both return False: LEAPS
@@ -117,9 +115,7 @@ def should_persist(
     return slot_index(ts, base_minutes) % every == phase
 
 
-def expected_rows_per_session(
-    dte_counts: dict[int, int], base_minutes: int, session_minutes: int = 390
-) -> float:
+def expected_rows_per_session(dte_counts: dict[int, int], base_minutes: int, session_minutes: int = 390) -> float:
     """Estimated stored rows per session for a chain's DTE distribution.
 
     Exposed so capacity can be *measured against the real chain* rather than

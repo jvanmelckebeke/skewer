@@ -39,9 +39,9 @@ def test_cadence_spacing_matches_the_bucket():
     def hits(dte, n=36):
         return [i for i in range(n) if should_persist(dte, T0 + timedelta(minutes=5 * i), BASE)]
 
-    assert hits(3) == list(range(36))                    # every 5 min
-    assert hits(20) == [i for i in range(36) if i % 3 == 0]   # every 15 min
-    assert hits(60) == [i for i in range(36) if i % 6 == 0]   # every 30 min
+    assert hits(3) == list(range(36))  # every 5 min
+    assert hits(20) == [i for i in range(36) if i % 3 == 0]  # every 15 min
+    assert hits(60) == [i for i in range(36) if i % 6 == 0]  # every 30 min
 
 
 def test_slots_are_continuous_across_midnight():
@@ -66,8 +66,20 @@ def test_all_contracts_in_one_poll_share_a_timestamp():
 
 def test_adaptive_cadence_cuts_volume_substantially():
     """Measured against the real NVDA tenor distribution."""
-    dte_counts = {0: 193, 3: 98, 7: 133, 14: 102, 21: 97, 28: 148,
-                  35: 86, 42: 62, 56: 146, 91: 127, 119: 776, 500: 1318}
+    dte_counts = {
+        0: 193,
+        3: 98,
+        7: 133,
+        14: 102,
+        21: 97,
+        28: 148,
+        35: 86,
+        42: 62,
+        56: 146,
+        91: 127,
+        119: 776,
+        500: 1318,
+    }
     total = sum(dte_counts.values())
     naive = total * (390 / BASE)
     adaptive = expected_rows_per_session(dte_counts, BASE)

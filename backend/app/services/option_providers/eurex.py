@@ -99,7 +99,8 @@ _CONTRACT_FIELDS = """
     PreviousDaySettlementPrice
 """
 
-_CONTRACTS_QUERY = """
+_CONTRACTS_QUERY = (
+    """
 query Contracts($product: String!, $first: Int!, $after: String) {
   Contracts(
     filter: { Product: { eq: $product } }
@@ -109,7 +110,9 @@ query Contracts($product: String!, $first: Int!, $after: String) {
     data { %s }
   }
 }
-""" % _CONTRACT_FIELDS
+"""
+    % _CONTRACT_FIELDS
+)
 
 _PRODUCT_QUERY = """
 query Product($product: String!) {
@@ -208,9 +211,7 @@ class EurexOptionProvider(OptionProvider):
         if self._api_key:
             headers["X-DBP-APIKEY"] = self._api_key
         async with httpx.AsyncClient(timeout=self._timeout) as client:
-            response = await client.post(
-                self._url, json={"query": query, "variables": variables}, headers=headers
-            )
+            response = await client.post(self._url, json={"query": query, "variables": variables}, headers=headers)
         response.raise_for_status()
         payload = response.json()
         if payload.get("errors"):
@@ -305,7 +306,8 @@ class EurexOptionProvider(OptionProvider):
             if spot is not None:
                 logger.warning(
                     "%s: no close for session %s; pricing against live spot instead",
-                    symbol, session_date,
+                    symbol,
+                    session_date,
                 )
 
         return RawChain(
@@ -359,10 +361,8 @@ class EurexOptionProvider(OptionProvider):
         is what makes this correct across holidays without skewer needing to
         know the Eurex trading calendar.
         """
-        since = (datetime.now(tz=timezone.utc).date() - timedelta(days=SETTLEMENT_LOOKBACK_DAYS))
-        data = await self._query(
-            _SETTLEMENT_QUERY, {"product": code, "since": since.isoformat()}
-        )
+        since = datetime.now(tz=timezone.utc).date() - timedelta(days=SETTLEMENT_LOOKBACK_DAYS)
+        data = await self._query(_SETTLEMENT_QUERY, {"product": code, "since": since.isoformat()})
         rows = (data.get("SettlementPrices") or {}).get("data") or []
         if not rows:
             return {}, None

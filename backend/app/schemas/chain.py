@@ -13,7 +13,9 @@ class ContractQuote(BaseModel):
     lie that plots.
     """
 
-    symbol: str = Field(..., description="The contract's key: an OCC symbol, or a venue-prefixed one such as EUX:<ISIN>.")
+    symbol: str = Field(
+        ..., description="The contract's key: an OCC symbol, or a venue-prefixed one such as EUX:<ISIN>."
+    )
     expiration: date
     strike: float
     right: str
@@ -23,9 +25,7 @@ class ContractQuote(BaseModel):
     ask: float | None
     mark: float | None
     last: float | None
-    last_trade_at: datetime | None = Field(
-        None, description="When `last` actually traded — often days or weeks ago."
-    )
+    last_trade_at: datetime | None = Field(None, description="When `last` actually traded — often days or weeks ago.")
     volume: int
     open_interest: int | None
 
@@ -141,7 +141,9 @@ class ContractSeriesResponse(BaseModel):
     this codebase refuses elsewhere.
     """
 
-    symbol: str = Field(..., description="The contract's key: an OCC symbol, or a venue-prefixed one such as EUX:<ISIN>.")
+    symbol: str = Field(
+        ..., description="The contract's key: an OCC symbol, or a venue-prefixed one such as EUX:<ISIN>."
+    )
     expiration: date
     strike: float
     right: str
@@ -152,12 +154,8 @@ class ContractSeriesResponse(BaseModel):
     original_strike: float | None = Field(
         None, description="The strike before adjustment, where the venue publishes it."
     )
-    supersedes: str | None = Field(
-        None, description="The contract this one replaced after a corporate action."
-    )
-    superseded_by: str | None = Field(
-        None, description="The contract that replaced this one after a corporate action."
-    )
+    supersedes: str | None = Field(None, description="The contract this one replaced after a corporate action.")
+    superseded_by: str | None = Field(None, description="The contract that replaced this one after a corporate action.")
 
     points: list[ContractSeriesPoint]
 
@@ -171,7 +169,9 @@ class SessionStrikePoint(BaseModel):
     identifiable volatility.
     """
 
-    symbol: str = Field(..., description="The contract's key: an OCC symbol, or a venue-prefixed one such as EUX:<ISIN>.")
+    symbol: str = Field(
+        ..., description="The contract's key: an OCC symbol, or a venue-prefixed one such as EUX:<ISIN>."
+    )
     strike: float
     right: str
     samples: int = Field(..., description="Slots this contract was captured in.")

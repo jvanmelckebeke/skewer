@@ -24,8 +24,7 @@ async def list_metrics():
     """Every metric in the registry, so a client can discover them rather than
     hard-coding a list."""
     return [
-        {"id": m.id, "label": m.label, "unit": m.unit, "description": m.description}
-        for m in METRIC_REGISTRY.values()
+        {"id": m.id, "label": m.label, "unit": m.unit, "description": m.description} for m in METRIC_REGISTRY.values()
     ]
 
 
@@ -101,9 +100,7 @@ async def get_session_profile(
 
 
 @router.get("/{symbol}/term", response_model=TermStructureResponse, summary="ATM IV term structure")
-async def get_term_structure(
-    symbol: str, at: datetime | None = Query(None), db: AsyncSession = Depends(get_db)
-):
+async def get_term_structure(symbol: str, at: datetime | None = Query(None), db: AsyncSession = Depends(get_db)):
     return await chain_service.term_view(db, symbol, at=at)
 
 

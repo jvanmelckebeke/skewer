@@ -49,18 +49,22 @@ class OptionContract(Base):
         # The predecessor lookup for an adjusted Eurex contract.
         Index(
             "ix_contract_adjustment_match",
-            "underlying_id", "expiration", "right", "strike", "generation_nr",
+            "underlying_id",
+            "expiration",
+            "right",
+            "strike",
+            "generation_nr",
         ),
         Index(
-            "ix_contract_ibkr_con_id", "ibkr_con_id",
-            unique=True, postgresql_where=text("ibkr_con_id IS NOT NULL"),
+            "ix_contract_ibkr_con_id",
+            "ibkr_con_id",
+            unique=True,
+            postgresql_where=text("ibkr_con_id IS NOT NULL"),
         ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    underlying_id: Mapped[int] = mapped_column(
-        ForeignKey("underlyings.id", ondelete="CASCADE"), index=True
-    )
+    underlying_id: Mapped[int] = mapped_column(ForeignKey("underlyings.id", ondelete="CASCADE"), index=True)
 
     # The venue's own identifier is the natural key; the surrogate ``id``
     # exists only because a 4-byte int in the fact table beats a 21-byte
@@ -124,9 +128,7 @@ class OptionContract(Base):
     # NULL means "the venue does not publish this", which is every OCC row.
     version_nr: Mapped[int | None] = mapped_column(Integer, nullable=True)
     generation_nr: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    original_strike: Mapped[float | None] = mapped_column(
-        Numeric(14, 4, asdecimal=False), nullable=True
-    )
+    original_strike: Mapped[float | None] = mapped_column(Numeric(14, 4, asdecimal=False), nullable=True)
     # The row this one replaced, when exactly one candidate matched. Series
     # reads do **not** stitch across it: a price at strike 92 on 100 shares
     # and one at 91.49 on 101 are not the same number, and concatenating them

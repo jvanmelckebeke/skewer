@@ -62,6 +62,7 @@ async def test_a_mismatched_chain_is_stored_unpriced_with_a_reason(db):
     assert result.iv_solved == 0
 
     from sqlalchemy import text
+
     rows = await db.execute(
         text(
             "select distinct q.iv_status, count(q.iv) from option_quotes q"

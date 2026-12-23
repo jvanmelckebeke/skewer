@@ -54,7 +54,7 @@ def isin_of(symbol: str) -> str:
     """The ISIN inside a stored Eurex key (the inverse of :func:`key_for`)."""
     if not symbol.startswith(PREFIX):
         raise EurexParseError(f"Not a Eurex contract key: {symbol!r}")
-    return symbol[len(PREFIX):]
+    return symbol[len(PREFIX) :]
 
 
 def is_eurex_key(symbol: str) -> bool:

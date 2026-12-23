@@ -19,8 +19,13 @@ BMW_STOCK = 14171
 
 def _ib(con_id, cls, strike, right, expiry=OCT):
     return ContractInfo(
-        conId=con_id, tradingClass=cls, lastTradeDateOrContractMonth=expiry.strftime("%Y%m%d"),
-        strike=strike, right=right, multiplier="100", underConId=BMW_STOCK,
+        conId=con_id,
+        tradingClass=cls,
+        lastTradeDateOrContractMonth=expiry.strftime("%Y%m%d"),
+        strike=strike,
+        right=right,
+        multiplier="100",
+        underConId=BMW_STOCK,
     )
 
 
@@ -73,10 +78,19 @@ async def bmw(db):
         # No longer in the Eurex catalog: last seen days before the newest row.
         ("EUX:DE000OLD", 56.0, Right.PUT, SEEN - timedelta(days=5)),
     ):
-        db.add(OptionContract(
-            underlying_id=row.id, symbol=symbol, venue=Venue.EUREX, expiration=OCT,
-            strike=strike, right=right, contract_size=100, currency="EUR", last_seen_at=seen,
-        ))
+        db.add(
+            OptionContract(
+                underlying_id=row.id,
+                symbol=symbol,
+                venue=Venue.EUREX,
+                expiration=OCT,
+                strike=strike,
+                right=right,
+                contract_size=100,
+                currency="EUR",
+                last_seen_at=seen,
+            )
+        )
     await db.commit()
     return row
 

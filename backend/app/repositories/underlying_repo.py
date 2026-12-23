@@ -32,21 +32,26 @@ class UnderlyingRepository:
         return list(result.scalars().all())
 
     async def get_by_symbol(self, symbol: str) -> Underlying | None:
-        result = await self.db.execute(
-            select(Underlying).where(Underlying.symbol == symbol.upper())
-        )
+        result = await self.db.execute(select(Underlying).where(Underlying.symbol == symbol.upper()))
         return result.scalar_one_or_none()
 
     async def get(self, underlying_id: int) -> Underlying | None:
         return await self.db.get(Underlying, underlying_id)
 
     async def create(
-        self, symbol: str, name: str, currency: str = "USD",
-        venue: Venue = Venue.OCC, venue_product: str | None = None,
+        self,
+        symbol: str,
+        name: str,
+        currency: str = "USD",
+        venue: Venue = Venue.OCC,
+        venue_product: str | None = None,
     ) -> Underlying:
         row = Underlying(
-            symbol=symbol.upper(), name=name, currency=currency,
-            venue=venue, venue_product=venue_product,
+            symbol=symbol.upper(),
+            name=name,
+            currency=currency,
+            venue=venue,
+            venue_product=venue_product,
         )
         self.db.add(row)
         await self.db.commit()
@@ -54,15 +59,11 @@ class UnderlyingRepository:
         return row
 
     async def set_ibkr_con_id(self, underlying_id: int, con_id: int) -> None:
-        await self.db.execute(
-            update(Underlying).where(Underlying.id == underlying_id).values(ibkr_con_id=con_id)
-        )
+        await self.db.execute(update(Underlying).where(Underlying.id == underlying_id).values(ibkr_con_id=con_id))
         await self.db.commit()
 
     async def mark_polled(self, underlying_id: int, at: datetime) -> None:
-        await self.db.execute(
-            update(Underlying).where(Underlying.id == underlying_id).values(last_polled_at=at)
-        )
+        await self.db.execute(update(Underlying).where(Underlying.id == underlying_id).values(last_polled_at=at))
         await self.db.commit()
 
     async def set_implied_yield(self, underlying_id: int, value: float) -> None:
@@ -83,9 +84,7 @@ class UnderlyingRepository:
         await self.db.commit()
 
     async def mark_eod(self, underlying_id: int, on: date) -> None:
-        await self.db.execute(
-            update(Underlying).where(Underlying.id == underlying_id).values(last_eod_snapshot_on=on)
-        )
+        await self.db.execute(update(Underlying).where(Underlying.id == underlying_id).values(last_eod_snapshot_on=on))
         await self.db.commit()
 
     async def default_group(self) -> Group | None:

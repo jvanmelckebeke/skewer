@@ -100,9 +100,7 @@ class ContractRef:
         return parse_occ(occ_symbol, id=id)
 
     @classmethod
-    def build(
-        cls, root: str, expiration: date, right: Right, strike: float
-    ) -> ContractRef:
+    def build(cls, root: str, expiration: date, right: Right, strike: float) -> ContractRef:
         """Construct an OCC contract from its terms (the inverse of parse)."""
         from app.domain.occ import build_occ
 

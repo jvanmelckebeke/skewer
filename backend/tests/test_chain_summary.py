@@ -87,8 +87,11 @@ async def test_a_stored_chain_fills_in_spot_and_metrics(db):
 
     underlying = await _underlying(db)
     await persist_chain(
-        db, underlying.id, make_chain(symbol="TEST", today=TODAY, spot=100.0),
-        full=True, now=SLOT,
+        db,
+        underlying.id,
+        make_chain(symbol="TEST", today=TODAY, spot=100.0),
+        full=True,
+        now=SLOT,
     )
 
     rows = await chain_summary(db)

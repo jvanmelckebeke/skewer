@@ -90,8 +90,14 @@ def _bivariate_normal_cdf(h: np.ndarray, k: np.ndarray, rho: float) -> np.ndarra
 
 
 def _phi(
-    s: np.ndarray, t: np.ndarray, gamma: np.ndarray, h: np.ndarray, x: np.ndarray,
-    r: float, b: np.ndarray, v: np.ndarray,
+    s: np.ndarray,
+    t: np.ndarray,
+    gamma: np.ndarray,
+    h: np.ndarray,
+    x: np.ndarray,
+    r: float,
+    b: np.ndarray,
+    v: np.ndarray,
 ) -> np.ndarray:
     """The paper's ``phi``: a down-and-out style term on the flat boundary."""
     v2 = v**2
@@ -99,15 +105,20 @@ def _phi(
     lam = (-r + gamma * b + 0.5 * gamma * (gamma - 1.0) * v2) * t
     d = -(np.log(s / h) + (b + (gamma - 0.5) * v2) * t) / sqrt_t
     kappa = 2.0 * b / v2 + (2.0 * gamma - 1.0)
-    return np.exp(lam) * s**gamma * (
-        norm.cdf(d) - (x / s) ** kappa * norm.cdf(d - 2.0 * np.log(x / s) / sqrt_t)
-    )
+    return np.exp(lam) * s**gamma * (norm.cdf(d) - (x / s) ** kappa * norm.cdf(d - 2.0 * np.log(x / s) / sqrt_t))
 
 
 def _psi(
-    s: np.ndarray, t: np.ndarray, gamma: np.ndarray, h: np.ndarray,
-    x2: np.ndarray, x1: np.ndarray, t1: np.ndarray,
-    r: float, b: np.ndarray, v: np.ndarray,
+    s: np.ndarray,
+    t: np.ndarray,
+    gamma: np.ndarray,
+    h: np.ndarray,
+    x2: np.ndarray,
+    x1: np.ndarray,
+    t1: np.ndarray,
+    r: float,
+    b: np.ndarray,
+    v: np.ndarray,
 ) -> np.ndarray:
     """The paper's ``psi``: the two-boundary term, hence the bivariate CDF."""
     v2 = v**2
@@ -129,17 +140,19 @@ def _psi(
     lam = -r + gamma * b + 0.5 * gamma * (gamma - 1.0) * v2
     kappa = 2.0 * b / v2 + (2.0 * gamma - 1.0)
 
-    return np.exp(lam * t) * s**gamma * (
-        _bivariate_normal_cdf(-e1, -f1, rho)
-        - (x2 / s) ** kappa * _bivariate_normal_cdf(-e2, -f2, rho)
-        - (x1 / s) ** kappa * _bivariate_normal_cdf(-e3, -f3, -rho)
-        + (x1 / x2) ** kappa * _bivariate_normal_cdf(-e4, -f4, -rho)
+    return (
+        np.exp(lam * t)
+        * s**gamma
+        * (
+            _bivariate_normal_cdf(-e1, -f1, rho)
+            - (x2 / s) ** kappa * _bivariate_normal_cdf(-e2, -f2, rho)
+            - (x1 / s) ** kappa * _bivariate_normal_cdf(-e3, -f3, -rho)
+            + (x1 / x2) ** kappa * _bivariate_normal_cdf(-e4, -f4, -rho)
+        )
     )
 
 
-def _american_call(
-    s: np.ndarray, k: np.ndarray, t: np.ndarray, v: np.ndarray, r: float, b: np.ndarray
-) -> np.ndarray:
+def _american_call(s: np.ndarray, k: np.ndarray, t: np.ndarray, v: np.ndarray, r: float, b: np.ndarray) -> np.ndarray:
     """BS2002 for a call. Puts reach this through the transformation below."""
     v2 = np.maximum(v**2, MIN_SIGMA)
     t1 = _T1_FRACTION * t
@@ -190,8 +203,13 @@ def _american_call(
 
 
 def price(
-    s: np.ndarray, k: np.ndarray, t: np.ndarray, sigma: np.ndarray,
-    r: float, q: np.ndarray, phi: np.ndarray,
+    s: np.ndarray,
+    k: np.ndarray,
+    t: np.ndarray,
+    sigma: np.ndarray,
+    r: float,
+    q: np.ndarray,
+    phi: np.ndarray,
 ) -> np.ndarray:
     """American option value. Same signature as :func:`bs.price`.
 
@@ -210,9 +228,7 @@ def price(
     approximation: it is the same formula read from the other side of the
     exchange.
     """
-    s, k, t, sigma, q, phi = np.broadcast_arrays(
-        *(np.asarray(x, dtype=float) for x in (s, k, t, sigma, q, phi))
-    )
+    s, k, t, sigma, q, phi = np.broadcast_arrays(*(np.asarray(x, dtype=float) for x in (s, k, t, sigma, q, phi)))
     euro = european_price(s, k, t, sigma, r, q, phi)
     live = (t > MIN_T) & (sigma > MIN_SIGMA) & (s > 0) & (k > 0)
     if not live.any():
