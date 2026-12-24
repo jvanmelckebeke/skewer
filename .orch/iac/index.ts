@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
 import { RepoSecret, secretTemplate } from "@iac/components/secrets";
 import { WebService } from "@iac/components/webservice";
 
 // The database was initialised with this password, so it is taken over, not generated.
 const password = new RepoSecret("db", { adopt: { path: "wstation/finance", field: "skewer_postgres_password" } });
+
+// Compose reads a lone $ in a healthcheck as its own variable.
+const dbHealthcheck = readFileSync("db-healthcheck.sh", "utf8").replace(/\$/g, "$$$$");
 
 new WebService("skewer", {
   image: { build: "lab/skewer" },
@@ -23,12 +27,13 @@ new WebService("skewer", {
   },
   sidecars: {
     db: {
-      // A newer image upgrades the TimescaleDB extension on start, and a dump restores only into the same extension version.
+      // A newer image leaves the TimescaleDB extension as it was, so the healthcheck updates it. A dump restores only
+      // into the same extension version.
       image: { pin: "timescale" },
       env: { POSTGRES_USER: "skewer", POSTGRES_DB: "skewer", POSTGRES_PASSWORD: password },
       // 70 is postgres in the alpine image. The folder's group on the host is root.
       volumes: [{ host: "/mnt/disks/nvme0/static/skewer-postgres", path: "/var/lib/postgresql/data", owner: "70:0" }],
-      healthcheck: ["CMD-SHELL", "pg_isready -U skewer -d skewer"],
+      healthcheck: ["CMD-SHELL", dbHealthcheck],
       resources: { limits: { cpus: "1.0", memory: "2G" }, reservations: { memory: "128M" } },
       backup: {
         postgres: { database: "skewer", user: "skewer" },
