@@ -9,7 +9,8 @@ new WebService("skewer", {
   machine: "wstation",
   host: "skewer.wstation.jarivm.be",
   port: 8000,
-  ungated: "no login; tailnet/LAN only; Jari keeps it open",
+  // No login: only the tailnet and LAN reach it.
+  auth: false,
   user: "appuser",
   // ibkr-svc's own network. skewer never joins ib-gateway itself.
   networks: ["ibkr-svc"],
