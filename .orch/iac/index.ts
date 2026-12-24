@@ -4,12 +4,12 @@ import { WebService } from "@iac/components/webservice";
 // The database was initialised with this password, so it is taken over, not generated.
 const password = new RepoSecret("db", { adopt: { path: "wstation/finance", field: "skewer_postgres_password" } });
 
-// No `auth`: the app has no login, and only the tailnet and LAN reach it.
 new WebService("skewer", {
   image: { build: "lab/skewer" },
   machine: "wstation",
   host: "skewer.wstation.jarivm.be",
   port: 8000,
+  ungated: "no login; tailnet/LAN only; Jari keeps it open",
   user: "appuser",
   // ibkr-svc's own network. skewer never joins ib-gateway itself.
   networks: ["ibkr-svc"],
