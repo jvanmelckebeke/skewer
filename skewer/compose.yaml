@@ -7,7 +7,7 @@ networks:
     external: true
 services:
   skewer:
-    image: gitea.wstation.jarivm.be/lab/skewer:bec7c72b78709097cc3719fa8f84b0fcb24a9416@sha256:f2981330460b80dfd433c66be6b84664150a265060b5b81e38dd2824bab1d42c
+    image: gitea.wstation.jarivm.be/lab/skewer:cd728581d2c52ab13cfb0fa70259c55607d17982@sha256:d9ab0053dfc07d9c51cf99381e461b4f725471aec0a256d1fa4b41b8109826e9
     container_name: skewer
     restart: unless-stopped
     deploy:
@@ -45,7 +45,7 @@ services:
       - traefik.http.services.skewer.loadbalancer.server.port=8000
       - iac.backup.hash=e7654f0e609b6e3ed637719a520ccb5f50f490781dd66f9b8ff62c9fb76225ea
   skewer-db:
-    image: timescale/timescaledb:2.29.2-pg16@sha256:289d55704b1b3ee8263cd3805c6930f9cd54506835a8f19f9b85dad17d5c5a8a
+    image: timescale/timescaledb:2.32.3-pg16@sha256:753531ae62fe50d3c9c0820b495521fac46652da6b6f21de634ab081114a8f7b
     container_name: skewer-db
     restart: unless-stopped
     deploy:
