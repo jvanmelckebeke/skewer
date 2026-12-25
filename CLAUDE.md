@@ -57,11 +57,16 @@ Production is `skewer` and `skewer-db` on wstation, at
 `https://skewer.wstation.jarivm.be`, deployed by doco-cd from the branch
 `deploy/wstation`. The database keeps its data in
 `/mnt/disks/nvme0/static/skewer-postgres`, and its TimescaleDB pin is in
-`.orch/iac/images.yaml`: a newer image upgrades the extension on start, and a
-dump restores only into the same extension version. skewer reaches ibkr-svc
-over the network `ibkr-svc`, which ibkr-gateway's program makes. The dev stack
-here uses an external network `ibkr`, so it needs `docker network create ibkr`
-before `docker compose up` and runs without IBKR.
+`.orch/iac/images.yaml`. A newer image does not upgrade the extension by
+itself: `skewer-db`'s healthcheck, `.orch/iac/db-healthcheck.sh`, runs
+`ALTER EXTENSION timescaledb UPDATE` once per container. If that fails the
+container stays unhealthy and the deploy fails, with the server still running,
+and `skewer` won't be recreated until it is healthy. A dump restores only into
+the same extension version.
+
+skewer reaches ibkr-svc over the network `ibkr-svc`, which ibkr-gateway's
+program makes. The dev stack here uses an external network `ibkr`, so it needs
+`docker network create ibkr` before `docker compose up` and runs without IBKR.
 
 ## Commands
 
