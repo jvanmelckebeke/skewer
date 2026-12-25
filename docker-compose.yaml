@@ -16,12 +16,15 @@ services:
       POSTGRES_DB: skewer
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./.orch/iac/db-healthcheck.sh:/db-healthcheck.sh:ro
     ports:
       - "127.0.0.1:5433:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U skewer"]
+      # The deployed database's healthcheck. A newer image leaves the
+      # TimescaleDB extension in pgdata as it was, so this updates it.
+      test: ["CMD", "sh", "/db-healthcheck.sh"]
       interval: 5s
-      timeout: 5s
+      timeout: 30s
       retries: 5
 
   backend:

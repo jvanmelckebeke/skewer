@@ -1,4 +1,4 @@
-# The healthcheck of skewer-db. It also runs ALTER EXTENSION timescaledb UPDATE, which the image never
+# The healthcheck of skewer-db, and of the dev db in docker-compose.yaml. It also runs ALTER EXTENSION timescaledb UPDATE, which the image never
 # does, once per container, in each database that has the extension. A failed update leaves the
 # container unhealthy, which fails the deploy, while the server keeps running.
 
