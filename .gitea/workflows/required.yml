@@ -64,8 +64,47 @@ jobs:
 
   landing:
     runs-on: ubuntu-latest
+    outputs:
+      docker: ${{ steps.affected.outputs.docker }}
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4
+        with:
+          # The diff below starts at the merge base with the PR's base.
+          fetch-depth: 0
+      # Here, so that asking takes no job of its own.
+      - name: affected / the files the healthcheck test reads
+        id: affected
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only --no-renames "${BASE:?}...HEAD" -- \
+            .gitea/workflows/required.yml .orch/iac/db-healthcheck.sh .orch/iac/images.yaml \
+            backend/pytest.ini backend/requirements.txt backend/requirements-dev.txt \
+            backend/tests/__init__.py backend/tests/conftest.py backend/tests/test_db_healthcheck.py)
+          echo "changed: ${changed:-none}"
+          if [ -n "$changed" ]; then echo "docker=true"; else echo "docker=false"; fi >> "$GITHUB_OUTPUT"
       - name: landing action checks .orch/landing/targets.yaml
         uses: https://gitea.wstation.jarivm.be/lab/ci/landing@main
+
+  # The test that needs a Docker daemon, which ubuntu-latest has none of. It runs unless the step above
+  # found that the PR leaves its files alone.
+  docker-tests:
+    needs: landing
+    if: ${{ !cancelled() && needs.landing.outputs.docker != 'false' }}
+    runs-on: docker-vm
+    timeout-minutes: 15
+    env:
+      REQUIRE_DOCKER: "1"
+      UV_DEFAULT_INDEX: https://pypi-cache.wstation.jarivm.be/index/
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+      - name: pytest on db-healthcheck.sh against TimescaleDB
+        working-directory: backend
+        run: |
+          uv venv -q --python 3.12 .venv
+          uv pip install -q --python .venv/bin/python -r requirements-dev.txt
+          .venv/bin/pytest -rs tests/test_db_healthcheck.py

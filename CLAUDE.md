@@ -43,7 +43,9 @@ docker compose -f docker-compose.yaml -f docker-compose.dev.yml up frontend
 
 PRs live on Gitea, where `.gitea/workflows/required.yml` runs ruff, pytest on
 SQLite and again on a TimescaleDB service, pip-audit, the frontend's lint and
-build, a type check of `.orch/iac` and the landing file check. It tests only.
+build, a type check of `.orch/iac` and the landing file check. Its `docker-tests`
+job runs `tests/test_db_healthcheck.py` on `docker-vm`, when the PR touches a
+file that test reads. It tests only.
 GitHub gets the push mirror, and `.github/workflows/ci.yaml` there runs the
 backend and frontend checks.
 
