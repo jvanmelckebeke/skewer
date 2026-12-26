@@ -7,7 +7,7 @@ networks:
     external: true
 services:
   skewer:
-    image: gitea.wstation.jarivm.be/lab/skewer:02aa85f172ca78f5192c11630b16f4fbcef61895@sha256:c713e20b7a0dd41075d3d8b458a2d87b71c7dcb9dee2f415aab371f09db5e6f5
+    image: gitea.wstation.jarivm.be/lab/skewer:61b81dd6d93eeb53dd651c4bc6cf585be6600607@sha256:81f3cdbae2855e536cdbc5a2dce2dd5c597a99b50da5a325f4a7442e32378d1c
     container_name: skewer
     restart: unless-stopped
     deploy:
