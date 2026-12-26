@@ -1,6 +1,7 @@
-# The healthcheck of skewer-db, and of the dev db in docker-compose.yaml. It also runs ALTER EXTENSION timescaledb UPDATE, which the image never
-# does, once per container, in each database that has the extension. A failed update leaves the
-# container unhealthy, which fails the deploy, while the server keeps running.
+# The healthcheck of skewer-db, and of the dev db in docker-compose.yaml. It also runs
+# ALTER EXTENSION timescaledb UPDATE, which the image never does, once per container, in each
+# database that has the extension. A failed update leaves the container unhealthy, which fails the
+# deploy, while the server keeps running.
 
 # TCP, because the temporary server that initialises an empty data folder listens on the socket only.
 q() { psql -X -At -v ON_ERROR_STOP=1 -h 127.0.0.1 -U skewer "$@"; }
