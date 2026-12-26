@@ -6,56 +6,51 @@ created on an older one stands for a data folder that an older image initialised
 
 import shutil
 import subprocess
-import time
-import uuid
 from pathlib import Path
 
 import pytest
 import yaml
+from testcontainers.core.container import DockerContainer
+from testcontainers.core.wait_strategies import ExecWaitStrategy
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".orch/iac/db-healthcheck.sh"
 IMAGES = ROOT / ".orch/iac/images.yaml"
 
 
-def _docker(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["docker", *args], check=check, capture_output=True, text=True, timeout=600)
-
-
 def _has_docker() -> bool:
-    return shutil.which("docker") is not None and _docker("info", check=False).returncode == 0
+    return (
+        shutil.which("docker") is not None and subprocess.run(["docker", "info"], capture_output=True).returncode == 0
+    )
 
 
 pytestmark = pytest.mark.skipif(not SCRIPT.exists() or not _has_docker(), reason="needs the full checkout and Docker")
 
 
-def _psql(container: str, db: str, sql: str) -> str:
+def _exec(container: DockerContainer, *args: str) -> str:
+    code, output = container.exec(list(args))
+    assert code == 0, output.decode()
+    return output.decode().strip()
+
+
+def _psql(container: DockerContainer, db: str, sql: str) -> str:
     args = ["psql", "-X", "-At", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-U", "skewer", "-d", db, "-c", sql]
-    return _docker("exec", container, *args).stdout.strip()
+    return _exec(container, *args)
 
 
 @pytest.fixture
 def container():
-    name = f"skewer-healthcheck-test-{uuid.uuid4().hex[:8]}"
     image = yaml.safe_load(IMAGES.read_text())["timescale"]
-    env = ["-e", "POSTGRES_USER=skewer", "-e", "POSTGRES_PASSWORD=skewer", "-e", "POSTGRES_DB=skewer"]
-    # docker cp, not a bind mount, so this also works against a daemon that can't see the checkout.
-    _docker("create", "--name", name, *env, image)
-    try:
-        _docker("cp", str(SCRIPT), f"{name}:/db-healthcheck.sh")
-        _docker("start", name)
-        _wait_until_ready(name)
-        yield name
-    finally:
-        _docker("rm", "--force", "--volumes", name, check=False)
-
-
-def _wait_until_ready(container: str) -> None:
-    # Over TCP, as the script does: the server that initialises the data folder has no TCP listener.
-    deadline = time.monotonic() + 120
-    while _docker("exec", container, "pg_isready", "-q", "-h", "127.0.0.1", "-U", "skewer", check=False).returncode:
-        assert time.monotonic() < deadline, _docker("logs", container).stderr
-        time.sleep(1)
+    # A copy, not a bind mount, so this also works against a daemon that can't see the checkout.
+    # Ready over TCP, as the script connects: the server that initialises the data folder has no TCP listener.
+    db = (
+        DockerContainer(image)
+        .with_envs(POSTGRES_USER="skewer", POSTGRES_PASSWORD="skewer", POSTGRES_DB="skewer")
+        .with_copy_into_container(SCRIPT, "/db-healthcheck.sh")
+        .waiting_for(ExecWaitStrategy(["pg_isready", "-q", "-h", "127.0.0.1", "-U", "skewer"]))
+    )
+    with db:
+        yield db
 
 
 def test_updates_an_older_extension(container):
@@ -75,7 +70,6 @@ def test_updates_an_older_extension(container):
     installed = "SELECT extversion FROM pg_extension WHERE extname = 'timescaledb'"
     assert _psql(container, "old", installed) == older
 
-    run = _docker("exec", container, "sh", "/db-healthcheck.sh", check=False)
+    _exec(container, "sh", "/db-healthcheck.sh")
 
-    assert run.returncode == 0, run.stderr
     assert _psql(container, "old", installed) == current
