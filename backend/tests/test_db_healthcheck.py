@@ -1,9 +1,11 @@
-"""Runs `.orch/iac/db-healthcheck.sh` against a real TimescaleDB. Needs Docker, so it skips without it.
+"""Runs `.orch/iac/db-healthcheck.sh` against a real TimescaleDB. Needs Docker, so it skips without it,
+unless REQUIRE_DOCKER is set.
 
 The pinned image also ships older versions of the extension, so one container is enough: a database
 created on an older one stands for a data folder that an older image initialised.
 """
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -24,7 +26,10 @@ def _has_docker() -> bool:
     )
 
 
-pytestmark = pytest.mark.skipif(not SCRIPT.exists() or not _has_docker(), reason="needs the full checkout and Docker")
+pytestmark = pytest.mark.skipif(
+    not os.getenv("REQUIRE_DOCKER") and (not SCRIPT.exists() or not _has_docker()),
+    reason="needs the full checkout and Docker",
+)
 
 
 def _exec(container: DockerContainer, *args: str) -> str:
